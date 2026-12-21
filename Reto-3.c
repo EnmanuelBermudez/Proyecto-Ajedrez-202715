@@ -17,14 +17,15 @@ typedef struct {
 	char nombre[50];
 	char cedula[8];
 	char fecha[10];
-        char hora[11];
-        char destino[100];
-        int alcanzopeon;
+	char hora[11];
+	char destino[100];
+	int alcanzopeon;
 	int acumuladopeones;
 } RegistroJugada;
 
 void InicializarTablero(int tab[][]);
 void MostrarTablero(int tab[][]);
+
 /*bool DelimitarMarcas(int tab[][], int m, int n, char car_color);
 void ColocarMarcas(int tab[][], int m, int n, char car_color);
 void MovRectos(int tab[][], int i, int j, char car_color);
@@ -52,6 +53,7 @@ void Movimiento (char rutajugadas[]. int nropartida, char ced_jug[], int tab[][]
 void Jugada(char rutajugadas[], int nropartida, int tab[][], char ced_jug1[], char nomb_jug1[], char ced_jug2[], char nomb_jug2[], int pieza1, int pieza2, char nomb_color1[], char car_color1, char nomb_color2[], char car_color2);
 void Reto3_AccesoJuego();
 */
+
 void main() {
 	int tab[8][8];
 	InicializarTablero(tab);
@@ -80,4 +82,3 @@ void MostrarTablero(int tab[][]) {
 		printf("\n");
 	}
 }
-

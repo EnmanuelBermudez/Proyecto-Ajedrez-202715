@@ -1,7 +1,11 @@
-# Prerequisites
+# Reportes
+*.txt
+*.bin
+
+# Prerequisitos
 *.d
 
-# Object files
+# Archivos Objeto
 *.o
 *.ko
 *.obj
@@ -12,23 +16,23 @@
 *.map
 *.exp
 
-# Precompiled Headers
+# Headers Precompilados
 *.gch
 *.pch
 
-# Libraries
+# Librerias
 *.lib
 *.a
 *.la
 *.lo
 
-# Shared objects (inc. Windows DLLs)
+# Objetos Compartidos (inc. Windows DLLs)
 *.dll
 *.so
 *.so.*
 *.dylib
 
-# Executables
+# Ejecutables
 *.exe
 *.out
 *.app
@@ -36,13 +40,13 @@
 *.x86_64
 *.hex
 
-# Debug files
+# Archivos de Debug
 *.dSYM/
 *.su
 *.idb
 *.pdb
 
-# Kernel Module Compile Results
+# Resultados de Compilación de Modulos del Kernel
 *.mod*
 *.cmd
 .tmp_versions/
@@ -51,5 +55,8 @@ Module.symvers
 Mkfile.old
 dkms.conf
 
-# debug information files
+# Información de Archivos de Debug
 *.dwo
+
+# Identificadores de Zona
+*:Zone.Identifier
