@@ -29,21 +29,21 @@ typedef struct {
 
 void InicializarTablero(char tab[][N][LONG_CAS]);
 void MostrarTablero(char tab[][N][LONG_CAS]);
-bool DelimitarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color);
-void ColocarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color);
-void MovRectos(char tab[][N][LONG_CAS], int i, int j, char car_color);
-void MovDiagonales(char tab[][N][LONG_CAS], int i, int j, char car_color);
-void Alfil(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color, bool modo_demo);
-void Torre(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color, bool modo_demo);
-void Caballo(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color, bool modo_demo);
-void Dama(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color, bool modo_demo);
+bool DelimitarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color);
+void ColocarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color);
+void MovRectos(char tab[][N][LONG_CAS], short int i, short int j, char car_color);
+void MovDiagonales(char tab[][N][LONG_CAS], short int i, short int j, char car_color);
+void Alfil(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
+void Torre(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
+void Caballo(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
+void Dama(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
+void LeerRango(char mensaje[], short int minimo, short int maximo, char error[], short int* n);
+void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int* i, short int* j, bool primer_mov);
 
-/*void LeerRango(char mensaje[], int minimo, int maximo, char error[], int *n);
-void ComprobarCoordenadas(char tab[][N][LONG_CAS], int i, int j, bool primer_mov);
-void Nombrar_Pieza(int pieza, char *nomb_pieza[], char *car_pieza);
-void Llamar_Pieza(int *tab, int pieza, int, i, int j, bool modo_Demo, char *nomb_pieza[], char *car_pieza, char *car_color, bool *ini_arriba, bool *ini_abajo, bool_primer_mov);
+/*void Nombrar_Pieza(int pieza, char *nomb_pieza[], char *car_pieza);
+void Llamar_Pieza(int *tab, int pieza, int, i, short int j, bool modo_Demo, char *nomb_pieza[], char *car_pieza, char *car_color, bool *ini_arriba, bool *ini_abajo, bool_primer_mov);
 void SeleccionarPieza(int pieza, bool modo_demo);
-int CargarJugadoresArchivo(char rutajugadores[], char *cedulas[][], char *nombres[][], char *claves[][], int max_jugs);
+int CargarJugadoresArchivo(char rutajugadores[], char *cedulas[][], char *nombres[][], char *claves[][], short int max_jugs);
 int CargarUltimaPartidaArchivo(char rutajugadas[]);
 void GuardarJugadaArchivo(char rutajugadas[], int nropartida, char ced_jug[], char nomb_pieza[], int fila, int col, bool alcanzo_peon);
 int BuscarJugador(char cedulas[][], int cant, char ced[]);
@@ -60,23 +60,16 @@ void Reto3_AccesoJuego();
 
 void main() {
 	char tab[N][N][LONG_CAS];
-	while (1) {
-		InicializarTablero(tab);
-		MostrarTablero(tab);
-		int i, j;
-		printf("a: ");
-		scanf("%i", &i);
-
-		printf("b: ");
-		scanf("%i", &j);
-		Dama(tab, i, j, 'A', 'B', true);
-		MostrarTablero(tab);
-	}
+	short int i, j;
+	InicializarTablero(tab);
+	Dama(tab, 5, 5, 'A', 'B', false);
+	MostrarTablero(tab);
+	ComprobarCoordenadas(tab, &i, &j, false);
 // 	Reto3_AccesoJuego();
 }
 
 void InicializarTablero(char tab[][N][LONG_CAS]) {
-	for (int m = 0; m < N; m++) {
+	for (short int m = 0; m < N; m++) {
 		for (int n = 0; n < N; n++) {
 			strcpy(tab[m][n], " __ ");
 		}
@@ -86,9 +79,9 @@ void InicializarTablero(char tab[][N][LONG_CAS]) {
 void MostrarTablero(char tab[][N][LONG_CAS]) {
 	printf("\n     1   2   3   4   5   6   7   8\n");
 	printf("{-{--------{ A J E D R E Z }--------}\n");
-	for (int i = 0; i < N; i++) {
+	for (short int i = 0; i < N; i++) {
 		printf("%i | ", i + 1);
-		for (int j = 0; j < N; j++) {
+		for (short int j = 0; j < N; j++) {
 			printf("%s", tab[i][j]);
 		}
 		printf("\n");
@@ -96,7 +89,7 @@ void MostrarTablero(char tab[][N][LONG_CAS]) {
 	printf("{-{---------------------------------}\n\n");
 }
 
-bool DelimitarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color) {
+bool DelimitarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color) {
 	bool limite;
 	if (strcmp(tab[m][n], " __ ") == 0) {
 		strcpy(tab[m][n], "  X ");
@@ -112,16 +105,20 @@ bool DelimitarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color) {
 	return limite;
 }
 
-/*
-	NOTAS DE COSAS PARA SIMPLIFICAR:
+/*					NOTAS:
+
+	COSAS PARA SIMPLIFICAR:
 	+ Unificar DelimitarMarcas() con ColocarMarcas().
 	+ Cambiar los falsos a verdaderos y viceversa en los comandos de limite.
 	+ Convertir el colocamiento de piezas en un subprograma.
 	+ Combinar saltofila y saltocol en una sola matriz.
 	+ Declarar 'k', 'm' y 'n' dentro de los ciclos (En el subprograma "Caballo()").
+
+	ERRORES:
+	+ Ciclo infinito al colocar un caracter en "LeerRango()".
 */
 
-void ColocarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color) {
+void ColocarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color) {
 	if (strcmp(tab[m][n], " __ ") == 0) {
 		strcpy(tab[m][n], "  X ");
 	} else {
@@ -133,7 +130,7 @@ void ColocarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color) {
 	}
 }
 
-void MovRectos(char tab[][N][LONG_CAS], int i, int j, char car_color) {
+void MovRectos(char tab[][N][LONG_CAS], short int i, short int j, char car_color) {
 	bool limite;
 	int avance;
 
@@ -171,7 +168,7 @@ void MovRectos(char tab[][N][LONG_CAS], int i, int j, char car_color) {
 	}
 }
 
-void MovDiagonales(char tab[][N][LONG_CAS], int i, int j, char car_color) {
+void MovDiagonales(char tab[][N][LONG_CAS], short int i, short int j, char car_color) {
 	bool limite;
 	int avance;
 
@@ -210,7 +207,7 @@ void MovDiagonales(char tab[][N][LONG_CAS], int i, int j, char car_color) {
 	}
 }
 
-void Alfil(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color, bool modo_demo) {
+void Alfil(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo) {
 	tab[i][j][0] = '\0';
 	if (modo_demo == true) {
 		strcat(tab[i][j], "  ");
@@ -225,7 +222,7 @@ void Alfil(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color
 	MovDiagonales(tab, i, j, car_color);
 }
 
-void Torre(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color, bool modo_demo) {
+void Torre(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo) {
 	tab[i][j][0] = '\0';
 	if (modo_demo == true) {
 		strcat(tab[i][j], "  ");
@@ -240,7 +237,7 @@ void Torre(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color
 	MovRectos(tab, i, j, car_color);
 }
 
-void Caballo(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color, bool modo_demo) {
+void Caballo(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo) {
 	int k, m, n;
 
 	tab[i][j][0] = '\0';
@@ -267,7 +264,7 @@ void Caballo(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_col
 	}
 }
 
-void Dama(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color, bool modo_demo) {
+void Dama(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo) {
 	tab[i][j][0] = '\0';
 	if (modo_demo == true) {
 		strcat(tab[i][j], "  ");
@@ -281,4 +278,28 @@ void Dama(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color,
 	}
 	MovRectos(tab, i, j, car_color);
 	MovDiagonales(tab, i, j, car_color);
+}
+
+void LeerRango(char mensaje[], short int minimo, short int maximo, char error[], short int* n) {
+	do {
+		printf("%s", mensaje);
+		scanf("%hd", n);
+
+		if (*n < minimo || *n > maximo) {
+			printf("%s, debe estar entre %i y %i. Intente nuevamente.\n", error, minimo, maximo);
+		}
+	} while (*n < minimo || *n > maximo);
+}
+
+void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int* i, short int* j, bool primer_mov) {
+	do {
+		LeerRango("Ingrese la fila donde desee colocar su pieza: ", 1, 8, "[ERROR]: Fila Invalida", i);
+		LeerRango("Ingrese la columna donde desee colocar su pieza: ", 1, 8, "[ERROR]: Fila Invalida", j);
+		(*i)--;
+		(*j)--;
+
+		if (primer_mov == false && strcmp(tab[*i][*j], "  X ") != 0 && strcmp(tab[*i][*j], " CB ") != 0 && strcmp(tab[*i][*j], " CN ") != 0) {
+			printf("\n[ERROR]: Posición colocada no posible.\n\n");
+		}
+	} while (primer_mov == false && strcmp(tab[*i][*j], "  X ") != 0 && strcmp(tab[*i][*j], " CB ") != 0 && strcmp(tab[*i][*j], " CN ") != 0);
 }
