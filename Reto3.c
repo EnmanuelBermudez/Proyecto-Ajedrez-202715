@@ -29,10 +29,10 @@ typedef struct {
 
 void InicializarTablero(char tab[][N][LONG_CAS]);
 void MostrarTablero(char tab[][N][LONG_CAS]);
-
-/*bool DelimitarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color);
+bool DelimitarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color);
 void ColocarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color);
-void MovRectos(char tab[][N][LONG_CAS], int i, int j, char car_color);
+
+/*void MovRectos(char tab[][N][LONG_CAS], int i, int j, char car_color);
 void MovDiagonales(int *tab[][], int i, int j, char car_color);
 void Alfil(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color, bool modo_demo);
 void Torre(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color, bool modo_demo);
@@ -62,6 +62,8 @@ void main() {
 	char tab[N][N][LONG_CAS];
 	InicializarTablero(tab);
 	MostrarTablero(tab);
+	bool var = DelimitarMarcas(tab, 1, 4, 'N');
+	printf("%d\n", var);
 // 	Reto3_AccesoJuego();
 }
 
@@ -85,3 +87,32 @@ void MostrarTablero(char tab[][N][LONG_CAS]) {
 	}
 	printf("{-{---------------------------------}\n\n");
 }
+
+bool DelimitarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color) {
+	bool limite;
+	if (strcmp(tab[m][n], " __ ") == 0) {
+		strcpy(tab[m][n], "  X ");
+		limite = true;
+	} else {
+		if (tab[m][n] == " PB " && car_color == 'N') {
+			strcpy(tab[m][n], " CB ");
+		} else if (tab[m][n] == " PN " && car_color == 'B') {
+			strcpy(tab[m][n], " CN ");
+		}
+		limite = false;
+	}
+	return limite;
+}
+
+void ColocarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color) {
+	if (strcmp(tab[m][n], " __ ") == 0) {
+		strcpy(tab[m][n], "  X ");
+	} else {
+		if (tab[m][n] == " PB " && car_color == 'N') {
+			strcpy(tab[m][n], " CB ");
+		} else if (tab[m][n] == " PN " && car_color == 'B') {
+			strcpy(tab[m][n], " CN ");
+		}
+	}
+}
+
