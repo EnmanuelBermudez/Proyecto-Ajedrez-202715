@@ -31,10 +31,10 @@ void InicializarTablero(char tab[][N][LONG_CAS]);
 void MostrarTablero(char tab[][N][LONG_CAS]);
 bool DelimitarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color);
 void ColocarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color);
+void MovRectos(char tab[][N][LONG_CAS], int i, int j, char car_color);
+void MovDiagonales(char tab[][N][LONG_CAS], int i, int j, char car_color);
 
-/*void MovRectos(char tab[][N][LONG_CAS], int i, int j, char car_color);
-void MovDiagonales(int *tab[][], int i, int j, char car_color);
-void Alfil(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color, bool modo_demo);
+/*void Alfil(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color, bool modo_demo);
 void Torre(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color, bool modo_demo);
 void Caballo(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color, bool modo_demo);
 void Dama(char tab[][N][LONG_CAS], int i, int j, char car_pieza, char car_color, bool modo_demo);
@@ -60,10 +60,19 @@ void Reto3_AccesoJuego();
 
 void main() {
 	char tab[N][N][LONG_CAS];
-	InicializarTablero(tab);
-	MostrarTablero(tab);
-	bool var = DelimitarMarcas(tab, 1, 4, 'N');
-	printf("%d\n", var);
+	while (1) {
+		InicializarTablero(tab);
+		MostrarTablero(tab);
+		int i, j;
+		printf("a: ");
+		scanf("%i", &i);
+
+		printf("b: ");
+		scanf("%i", &j);
+//		MovRectos(tab, i, j, 'N');
+		MovDiagonales(tab, i, j, 'N');
+		MostrarTablero(tab);
+	}
 // 	Reto3_AccesoJuego();
 }
 
@@ -104,6 +113,12 @@ bool DelimitarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color) {
 	return limite;
 }
 
+/*
+	NOTAS DE COSAS PARA SIMPLIFICAR:
+	+ Unificar DelimitarMarcas() con ColocarMarcas().
+	+ Cambiar los falsos a verdaderos y viceversa en los comandos de limite.
+*/
+
 void ColocarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color) {
 	if (strcmp(tab[m][n], " __ ") == 0) {
 		strcpy(tab[m][n], "  X ");
@@ -116,3 +131,79 @@ void ColocarMarcas(char tab[][N][LONG_CAS], int m, int n, char car_color) {
 	}
 }
 
+void MovRectos(char tab[][N][LONG_CAS], int i, int j, char car_color) {
+	bool limite;
+	int avance;
+
+	limite = true;
+	avance = 1;
+
+	while (limite == true && (i - avance >= 0)) {
+		limite = DelimitarMarcas(tab, i - avance, j, car_color);
+		avance++;
+	}
+
+	limite = true;
+	avance = 1;
+
+	while (limite == true && (i + avance < N)) {
+		limite = DelimitarMarcas(tab, i + avance, j, car_color);
+		avance++;
+	}
+
+
+	limite = true;
+	avance = 1;
+
+	while (limite == true && (j - avance >= 0)) {
+		limite = DelimitarMarcas(tab, i, j - avance, car_color);
+		avance++;
+	}
+
+	limite = true;
+	avance = 1;
+
+	while (limite == true && (j + avance < N)) {
+		limite = DelimitarMarcas(tab, i, j + avance, car_color);
+		avance++;
+	}
+}
+
+void MovDiagonales(char tab[][N][LONG_CAS], int i, int j, char car_color) {
+	bool limite;
+	int avance;
+
+	limite = true;
+	avance = 1;
+
+	while (limite == true && (i - avance >= 0 && j - avance >= 0)) {
+		limite = DelimitarMarcas(tab, i - avance, j - avance, car_color);
+		avance++;
+	}
+
+
+	limite = true;
+	avance = 1;
+
+	while (limite == true && (i - avance >= 0 && j + avance < N)) {
+		limite = DelimitarMarcas(tab, i - avance, j + avance, car_color);
+		avance++;
+	}
+
+
+	limite = true;
+	avance = 1;
+
+	while (limite == true && (i + avance < N && j - avance >= 0)) {
+		limite = DelimitarMarcas(tab, i + avance, j - avance, car_color);
+		avance++;
+	}
+
+	limite = true;
+	avance = 1;
+
+	while (limite == true && (i + avance < N && j + avance < N)) {
+		limite = DelimitarMarcas(tab, i + avance, j + avance, car_color);
+		avance++;
+	}
+}
