@@ -39,11 +39,11 @@ void Caballo(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, 
 void Dama(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
 void LeerRango(char mensaje[], short int minimo, short int maximo, char error[], short int* n);
 void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int* i, short int* j, bool primer_mov);
+void Nombrar_Pieza(short int pieza, char nomb_pieza[], char *car_pieza);
+void Llamar_Pieza(char tab[][N][LONG_CAS], short int pieza, short int i, short int j, bool modo_demo, char nomb_pieza[], char *car_pieza, char car_color);
+void SeleccionarPieza(short int* pieza);
 
-/*void Nombrar_Pieza(int pieza, char *nomb_pieza[], char *car_pieza);
-void Llamar_Pieza(int *tab, int pieza, int, i, short int j, bool modo_Demo, char *nomb_pieza[], char *car_pieza, char *car_color, bool *ini_arriba, bool *ini_abajo, bool_primer_mov);
-void SeleccionarPieza(int pieza, bool modo_demo);
-int CargarJugadoresArchivo(char rutajugadores[], char *cedulas[][], char *nombres[][], char *claves[][], short int max_jugs);
+/*int CargarJugadoresArchivo(char rutajugadores[], char *cedulas[][], char *nombres[][], char *claves[][], short int max_jugs);
 int CargarUltimaPartidaArchivo(char rutajugadas[]);
 void GuardarJugadaArchivo(char rutajugadas[], int nropartida, char ced_jug[], char nomb_pieza[], int fila, int col, bool alcanzo_peon);
 int BuscarJugador(char cedulas[][], int cant, char ced[]);
@@ -59,18 +59,21 @@ void Reto3_AccesoJuego();
 */
 
 void main() {
+	char nomb_pieza[50];
+	char car_pieza;
+	char car_color = 'B';
 	char tab[N][N][LONG_CAS];
-	short int i, j;
+	short int i;
 	InicializarTablero(tab);
-	Dama(tab, 5, 5, 'A', 'B', false);
+	SeleccionarPieza(&i);
+	Llamar_Pieza(tab, i, 5, 5, false, nomb_pieza, &car_pieza, car_color);
 	MostrarTablero(tab);
-	ComprobarCoordenadas(tab, &i, &j, false);
 // 	Reto3_AccesoJuego();
 }
 
 void InicializarTablero(char tab[][N][LONG_CAS]) {
 	for (short int m = 0; m < N; m++) {
-		for (int n = 0; n < N; n++) {
+		for (short int n = 0; n < N; n++) {
 			strcpy(tab[m][n], " __ ");
 		}
 	}
@@ -170,7 +173,7 @@ void MovRectos(char tab[][N][LONG_CAS], short int i, short int j, char car_color
 
 void MovDiagonales(char tab[][N][LONG_CAS], short int i, short int j, char car_color) {
 	bool limite;
-	int avance;
+	short int avance;
 
 	limite = true;
 	avance = 1;
@@ -238,7 +241,7 @@ void Torre(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, ch
 }
 
 void Caballo(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo) {
-	int k, m, n;
+	short int k, m, n;
 
 	tab[i][j][0] = '\0';
 	if (modo_demo == true) {
@@ -252,8 +255,8 @@ void Caballo(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, 
 		strcat(tab[i][j], " ");
 	}
 
-	int saltofila[8] = {-2, -2, -1, -1, 1, 1, 2, 2};
-	int saltocol[8] = {-1, 1, -2, 2, -2, 2, -1, 1};
+	short int saltofila[8] = {-2, -2, -1, -1, 1, 1, 2, 2};
+	short int saltocol[8] = {-1, 1, -2, 2, -2, 2, -1, 1};
 
 	for (k = 0; k < 8; k++) {
 		m = i + saltofila[k];
@@ -302,4 +305,59 @@ void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int* i, short int* j, b
 			printf("\n[ERROR]: Posición colocada no posible.\n\n");
 		}
 	} while (primer_mov == false && strcmp(tab[*i][*j], "  X ") != 0 && strcmp(tab[*i][*j], " CB ") != 0 && strcmp(tab[*i][*j], " CN ") != 0);
+}
+
+void Nombrar_Pieza(short int pieza, char nomb_pieza[], char *car_pieza) {
+	switch (pieza) {
+		case 1:
+			strcpy(nomb_pieza, "Torre");
+			*car_pieza = 'T';
+			break;
+
+		case 2:
+			strcpy(nomb_pieza, "Alfil");
+			*car_pieza = 'A';
+			break;
+
+		case 3:
+			strcpy(nomb_pieza, "Caballo");
+			*car_pieza = 'C';
+			break;
+
+		case 4:
+			strcpy(nomb_pieza, "Dama");
+			*car_pieza = 'D';
+			break;
+	}
+}
+
+void Llamar_Pieza(char tab[][N][LONG_CAS], short int pieza, short int i, short int j, bool modo_demo, char nomb_pieza[], char *car_pieza, char car_color) {
+	Nombrar_Pieza(pieza, nomb_pieza, car_pieza);
+
+	switch (pieza) {
+		case 1:
+			Torre(tab, i, j, *car_pieza, car_color, modo_demo);
+			break;
+
+		case 2:
+			Alfil(tab, i, j, *car_pieza, car_color, modo_demo);
+			break;
+
+		case 3:
+			Caballo(tab, i, j, *car_pieza, car_color, modo_demo);
+			break;
+
+		case 4:
+			Dama(tab, i, j, *car_pieza, car_color, modo_demo);
+			break;
+	}
+}
+
+void SeleccionarPieza(short int* pieza) {
+	printf("[-----------] [ PIEZAS DE AJEDREZ ] [-----------]\n");
+	printf("1) Torre.\n");
+	printf("2) Alfil.\n");
+	printf("3) Caballo.\n");
+	printf("4) Dama.\n");
+	LeerRango("Escoja la pieza que desea utilizar [Ingresando su numero correspondiente.]: ", 1, 4, "[ERROR]: Opción invalida", pieza);
 }

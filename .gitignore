@@ -60,3 +60,6 @@ dkms.conf
 
 # Identificadores de Zona
 *:Zone.Identifier
+
+# Otros
+*.swp
