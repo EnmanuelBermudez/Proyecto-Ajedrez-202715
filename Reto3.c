@@ -4,27 +4,28 @@
 
 #define N 8 // Tamaño del tablero N x N
 #define LONG_CAS 5 // Longitud de las casillas
+#define RUTA_JUGADORES "Jugadores.bin"
 
 typedef struct {
-	char cedula[8];
-	char nombre[50];
-	char fecha[10];
-	char clave[100];
-	char correo[80];
-	char siglas_est[3];
-	char nomb_est[25];
-	char lema_ods[50];
+	char cedula[9];
+	char nombre[51];
+	char fecha[11];
+	char clave[101];
+	char correo[81];
+	char siglas_est[4];
+	char nomb_est[26];
+	char lema_ods[51];
 } Jugador;
 
 typedef struct {
 	int nropartida;
-	char nombre[50];
-	char cedula[8];
-	char fecha[10];
-	char hora[11];
-	char destino[100];
-	int alcanzopeon;
-	int acumuladopeones;
+	char nombre[51];
+	char cedula[9];
+	char fecha[11];
+	char hora[12];
+	char destino[101];
+	short int alcanzopeon;
+	short int acumuladopeones;
 } RegistroJugada;
 
 void InicializarTablero(char tab[][N][LONG_CAS]);
@@ -42,10 +43,10 @@ void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int* i, short int* j, b
 void Nombrar_Pieza(short int pieza, char nomb_pieza[], char *car_pieza);
 void Llamar_Pieza(char tab[][N][LONG_CAS], short int pieza, short int i, short int j, bool modo_demo, char nomb_pieza[], char *car_pieza, char car_color);
 void SeleccionarPieza(short int* pieza);
-
-/*int CargarJugadoresArchivo(char rutajugadores[], char *cedulas[][], char *nombres[][], char *claves[][], short int max_jugs);
+short int CargarJugadoresArchivo(char rutajugadores[], char cedulas[][9], char nombres[][51], char claves[][101], short int max_jugs);
 int CargarUltimaPartidaArchivo(char rutajugadas[]);
-void GuardarJugadaArchivo(char rutajugadas[], int nropartida, char ced_jug[], char nomb_pieza[], int fila, int col, bool alcanzo_peon);
+
+/*void GuardarJugadaArchivo(char rutajugadas[], int nropartida, char ced_jug[], char nomb_pieza[], int fila, int col, bool alcanzo_peon);
 int BuscarJugador(char cedulas[][], int cant, char ced[]);
 int Acceso(char cedulas[][], char claves[][], int cant, int num_jug, int pos_anterior);
 void ElegirColor(char jug_1[], char jug_2[], char *nomb_color1[], char *car_color1. char *nomb_color2, char *car_color2);
@@ -110,12 +111,14 @@ bool DelimitarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color
 
 /*					NOTAS:
 
-	COSAS PARA SIMPLIFICAR:
+	COSAS PARA SIMPLIFICAR Y HACER MAS LEGIBLE:
 	+ Unificar DelimitarMarcas() con ColocarMarcas().
 	+ Cambiar los falsos a verdaderos y viceversa en los comandos de limite.
 	+ Convertir el colocamiento de piezas en un subprograma.
 	+ Combinar saltofila y saltocol en una sola matriz.
 	+ Declarar 'k', 'm' y 'n' dentro de los ciclos (En el subprograma "Caballo()").
+	+ Retornar 1 en vez de 0 al fallar el archivo en CargarJugadoresArchivo().
+	+ Convertir int cant a short int cant si max_jugs lo permite (en CargarJugadoresArchivo()).
 
 	ERRORES:
 	+ Ciclo infinito al colocar un caracter en "LeerRango()".
@@ -255,8 +258,8 @@ void Caballo(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, 
 		strcat(tab[i][j], " ");
 	}
 
-	short int saltofila[8] = {-2, -2, -1, -1, 1, 1, 2, 2};
-	short int saltocol[8] = {-1, 1, -2, 2, -2, 2, -1, 1};
+	const short int saltofila[8] = {-2, -2, -1, -1, 1, 1, 2, 2};
+	const short int saltocol[8] = {-1, 1, -2, 2, -2, 2, -1, 1};
 
 	for (k = 0; k < 8; k++) {
 		m = i + saltofila[k];
@@ -361,3 +364,33 @@ void SeleccionarPieza(short int* pieza) {
 	printf("4) Dama.\n");
 	LeerRango("Escoja la pieza que desea utilizar [Ingresando su numero correspondiente.]: ", 1, 4, "[ERROR]: Opción invalida", pieza);
 }
+
+short int CargarJugadoresArchivo(char rutajugadores[], char cedulas[][9], char nombres[][51], char claves[][101], short int max_jugs) {
+	int cant;
+	Jugador reg_jug;
+
+	FILE *f = fopen(RUTA_JUGADORES, "rb");
+	if (f == NULL) {
+		perror("[ERROR]: No se pudo abrir Jugadores.bin.");
+		return 0;
+	}
+
+	while(fread(&reg_jug, sizeof(Jugador), 1, f) == 1 && cant < max_jugs) {
+		cant++;
+		strcpy(cedulas[cant], reg_jug.cedula);
+		strcpy(nombres[cant], reg_jug.nombre);
+		strcpy(claves[cant], reg_jug.clave);
+
+		if (cant < max_jugs) {
+			printf("[AVISO]: Se alcanzo la capacidad máxima de jugadores cargados.");
+		}
+	}
+
+	fclose(f);
+	return cant;
+}
+/*
+int CargarUltimaPartidaArchivo(char rutajugadas[]) {
+	int ultima;
+}
+*/
