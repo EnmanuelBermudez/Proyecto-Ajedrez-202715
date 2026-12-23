@@ -9,7 +9,7 @@
 #define RUTA_JUGADAS "Jugadas.bin"
 
 typedef struct {
-	char cedula[9];
+	char cedula[10];
 	char nombre[51];
 	char fecha[11];
 	char clave[101];
@@ -22,7 +22,7 @@ typedef struct {
 typedef struct {
 	int nropartida;
 	char nombre[51];
-	char cedula[9];
+	char cedula[10];
 	char fecha[11];
 	char hora[12];
 	char pieza[8];
@@ -31,6 +31,7 @@ typedef struct {
 	short int acumuladopeones;
 } RegistroJugada;
 
+void DrenarLinea();
 void InicializarTablero(char tab[][N][LONG_CAS]);
 void MostrarTablero(char tab[][N][LONG_CAS]);
 bool DelimitarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color);
@@ -46,13 +47,13 @@ void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int *i, short int *j, b
 void Nombrar_Pieza(short int pieza, char nomb_pieza[], char *car_pieza);
 void Llamar_Pieza(char tab[][N][LONG_CAS], short int pieza, short int i, short int j, bool modo_demo, char nomb_pieza[], char *car_pieza, char car_color);
 void SeleccionarPieza(short int *pieza);
-short int CargarJugadoresArchivo(char cedulas[][9], char nombres[][51], char claves[][101], short int max_jugs);
+short int CargarJugadoresArchivo(char cedulas[][10], char nombres[][51], char claves[][101], short int max_jugs);
 int CargarUltimaPartidaArchivo();
 void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_pieza[], short int fila, short int col, short int alcanzo_peon, short int acumulado_peones);
+int BuscarJugador(char cedulas[][10], int cant, char ced[]);
+int Acceso(char cedulas[][10], char claves[][101], int cant, int num_jug, int pos_anterior);
 
-/*int BuscarJugador(char cedulas[][], int cant, char ced[]);
-int Acceso(char cedulas[][], char claves[][], int cant, int num_jug, int pos_anterior);
-void ElegirColor(char jug_1[], char jug_2[], char *nomb_color1[], char *car_color1. char *nomb_color2, char *car_color2);
+/*void ElegirColor(char jug_1[], char jug_2[], char *nomb_color1[], char *car_color1. char *nomb_color2, char *car_color2);
 void MostrarDatosJugador(int num_jug, char ced[], char nomb_jug[], char nomb_color[], char nomb_pieza[], int puntos);
 void GeneradorPosPeon(char tab[][N][LONG_CAS], char car_peon);
 void PosRandomPeones(char tab[][N][LONG_CAS]);
@@ -63,18 +64,28 @@ void Reto3_AccesoJuego();
 */
 
 void main() {
-	char nomb_pieza[8], cedulas[5][9], nombres[5][51], claves[5][101], car_pieza, car_color = 'B', tab[N][N][LONG_CAS];
+	char nomb_pieza[8], cedulas[5][10], nombres[5][51], claves[5][101], car_pieza, car_color = 'B', tab[N][N][LONG_CAS];
 	short int i;
-	int max = 100;
+	int max = 100, j;
+	strcpy(cedulas[4], "11111111");
+	strcpy (claves[4], "123");
 	InicializarTablero(tab);
 	SeleccionarPieza(&i);
 	Nombrar_Pieza(i, nomb_pieza, &car_pieza);
 	Llamar_Pieza(tab, i, 5, 5, false, nomb_pieza, &car_pieza, car_color);
 	MostrarTablero(tab);
+	GuardarJugadaArchivo(15, "11111111", "Dama", 5, 4, 1, 2);
 	CargarJugadoresArchivo(cedulas, nombres, claves, max);
 	CargarUltimaPartidaArchivo();
-	GuardarJugadaArchivo(15, "11111111", "Dama", 5, 4, 1, 2);
+	j = BuscarJugador(cedulas, 15, "11111111");
+	printf("%i\n", j);
+	Acceso(cedulas, claves, 5, 5, 0);
 // 	Reto3_AccesoJuego();
+}
+
+void DrenarLinea() {
+	int c;
+	while ((c = getchar()) != '\n' && c != EOF) {}
 }
 
 void InicializarTablero(char tab[][N][LONG_CAS]) {
@@ -125,6 +136,10 @@ bool DelimitarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color
 	+ Retornar 1 en vez de 0 al fallar el archivo en CargarJugadoresArchivo().
 	+ Convertir int cant a short int cant si max_jugs lo permite (en CargarJugadoresArchivo()).
 	+ Cubrir todo con el "if (f != NULL)" en GuardarJugadaArchivo().
+	+ Cambiar ced a un nombre mas diferenciador en BuscarJugador().
+	+ Cambiar de "for" a "while" la busqueda en BuscarJugador().
+	+ Si es posible, convertir int a short int en Acceso().
+	+ Si es posible, diferenciar mejor ced y clave en Acceso().
 
 	ERRORES:
 	+ Ciclo infinito al colocar un caracter en "LeerRango()".
@@ -281,7 +296,8 @@ void Dama(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, cha
 void LeerRango(char mensaje[], short int minimo, short int maximo, char error[], short int *n) {
 	do {
 		printf("%s", mensaje);
-		scanf("%hd", n);
+		scanf(" %hd", n);
+		DrenarLinea();
 
 		if (*n < minimo || *n > maximo) {
 			printf("\n%s, debe estar entre %i y %i. Intente nuevamente.\n\n", error, minimo, maximo);
@@ -357,7 +373,7 @@ void SeleccionarPieza(short int *pieza) {
 	LeerRango("Escoja la pieza que desea utilizar [Ingresando su numero correspondiente.]: ", 1, 4, "[ERROR]: Opción invalida", pieza);
 }
 
-short int CargarJugadoresArchivo(char cedulas[][9], char nombres[][51], char claves[][101], short int max_jugs) {
+short int CargarJugadoresArchivo(char cedulas[][10], char nombres[][51], char claves[][101], short int max_jugs) {
 	int cant;
 	Jugador reg_jug;
 
@@ -429,3 +445,51 @@ void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_pieza[], sho
 		fclose(f);
 	}
 }
+
+int BuscarJugador(char cedulas[][10], int cant, char ced[]) {
+	int pos = 0, i;
+
+	for (i = 0; i < cant; i++) {
+		if (strcmp(cedulas[i], ced) == 0) {
+			pos = i;
+		}
+	}
+
+	return pos;
+}
+
+int Acceso(char cedulas[][10], char claves[][101], int cant, int num_jug, int pos_anterior) {
+	int pos = 0, intentos = 3, pos_reg;
+	char ced[10], clave[101];
+
+	printf("[-----] + [Jugador %i] + [-----]\n\n", num_jug);
+
+	while (pos == 0 && intentos > 0) {
+		printf("Ingrese su cedula: ");
+		fgets(ced, sizeof(ced), stdin);
+		ced[strcspn(ced, "\n")] = '\0';
+
+		printf("Ingrese su clave de seguridad: ");
+		fgets(clave, sizeof(clave), stdin);
+		clave[strcspn(clave, "\n")] = '\0';
+		pos_reg = BuscarJugador(cedulas, cant, ced);
+
+		if (pos_reg == 0 || strcmp(claves[pos_reg], clave) != 0) {
+			printf("\n[ERROR]: Cedula o clave inexistente.\n\n");
+		} else {
+			if (pos_reg == pos_anterior) {
+				printf("Esa cedula ya inicio sesión como Jugador 1.\n\n");
+			} else {
+				pos = pos_reg;
+			}
+		}
+
+		intentos--;
+
+		if (pos == 0 && intentos > 0) {
+			printf("[Le quedan %i intento(s).]\n\n", intentos);
+		}
+	}
+	return pos;
+}
+

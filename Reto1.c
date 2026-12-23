@@ -25,7 +25,7 @@ typedef struct {
 } Estado;
 
 // Drena el resto de la línea si excedió el tamaño del buffer
-static void drenarLinea(void) {
+void drenarLinea(void) {
     int c;
     while ((c = getchar()) != '\n' && c != EOF) {}
 }
