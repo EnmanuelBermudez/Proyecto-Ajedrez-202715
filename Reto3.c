@@ -1,10 +1,12 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <string.h>
+#include <time.h>
 
 #define N 8 // Tamaño del tablero N x N
 #define LONG_CAS 5 // Longitud de las casillas
 #define RUTA_JUGADORES "Jugadores.bin"
+#define RUTA_JUGADAS "Jugadas.bin"
 
 typedef struct {
 	char cedula[9];
@@ -23,6 +25,7 @@ typedef struct {
 	char cedula[9];
 	char fecha[11];
 	char hora[12];
+	char pieza[8];
 	char destino[101];
 	short int alcanzopeon;
 	short int acumuladopeones;
@@ -38,16 +41,16 @@ void Alfil(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, ch
 void Torre(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
 void Caballo(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
 void Dama(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
-void LeerRango(char mensaje[], short int minimo, short int maximo, char error[], short int* n);
-void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int* i, short int* j, bool primer_mov);
+void LeerRango(char mensaje[], short int minimo, short int maximo, char error[], short int *n);
+void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int *i, short int *j, bool primer_mov);
 void Nombrar_Pieza(short int pieza, char nomb_pieza[], char *car_pieza);
 void Llamar_Pieza(char tab[][N][LONG_CAS], short int pieza, short int i, short int j, bool modo_demo, char nomb_pieza[], char *car_pieza, char car_color);
-void SeleccionarPieza(short int* pieza);
-short int CargarJugadoresArchivo(char rutajugadores[], char cedulas[][9], char nombres[][51], char claves[][101], short int max_jugs);
-int CargarUltimaPartidaArchivo(char rutajugadas[]);
+void SeleccionarPieza(short int *pieza);
+short int CargarJugadoresArchivo(char cedulas[][9], char nombres[][51], char claves[][101], short int max_jugs);
+int CargarUltimaPartidaArchivo();
+void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_pieza[], short int fila, short int col, short int alcanzo_peon, short int acumulado_peones);
 
-/*void GuardarJugadaArchivo(char rutajugadas[], int nropartida, char ced_jug[], char nomb_pieza[], int fila, int col, bool alcanzo_peon);
-int BuscarJugador(char cedulas[][], int cant, char ced[]);
+/*int BuscarJugador(char cedulas[][], int cant, char ced[]);
 int Acceso(char cedulas[][], char claves[][], int cant, int num_jug, int pos_anterior);
 void ElegirColor(char jug_1[], char jug_2[], char *nomb_color1[], char *car_color1. char *nomb_color2, char *car_color2);
 void MostrarDatosJugador(int num_jug, char ced[], char nomb_jug[], char nomb_color[], char nomb_pieza[], int puntos);
@@ -60,15 +63,17 @@ void Reto3_AccesoJuego();
 */
 
 void main() {
-	char nomb_pieza[50];
-	char car_pieza;
-	char car_color = 'B';
-	char tab[N][N][LONG_CAS];
+	char nomb_pieza[8], cedulas[5][9], nombres[5][51], claves[5][101], car_pieza, car_color = 'B', tab[N][N][LONG_CAS];
 	short int i;
+	int max = 100;
 	InicializarTablero(tab);
 	SeleccionarPieza(&i);
+	Nombrar_Pieza(i, nomb_pieza, &car_pieza);
 	Llamar_Pieza(tab, i, 5, 5, false, nomb_pieza, &car_pieza, car_color);
 	MostrarTablero(tab);
+	CargarJugadoresArchivo(cedulas, nombres, claves, max);
+	CargarUltimaPartidaArchivo();
+	GuardarJugadaArchivo(15, "11111111", "Dama", 5, 4, 1, 2);
 // 	Reto3_AccesoJuego();
 }
 
@@ -119,6 +124,7 @@ bool DelimitarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color
 	+ Declarar 'k', 'm' y 'n' dentro de los ciclos (En el subprograma "Caballo()").
 	+ Retornar 1 en vez de 0 al fallar el archivo en CargarJugadoresArchivo().
 	+ Convertir int cant a short int cant si max_jugs lo permite (en CargarJugadoresArchivo()).
+	+ Cubrir todo con el "if (f != NULL)" en GuardarJugadaArchivo().
 
 	ERRORES:
 	+ Ciclo infinito al colocar un caracter en "LeerRango()".
@@ -215,47 +221,36 @@ void MovDiagonales(char tab[][N][LONG_CAS], short int i, short int j, char car_c
 
 void Alfil(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo) {
 	tab[i][j][0] = '\0';
+
 	if (modo_demo == true) {
-		strcat(tab[i][j], "  ");
-		strncat(tab[i][j], &car_pieza, 1);
-		strcat(tab[i][j], " ");
+		snprintf(tab[i][j], sizeof(tab[i][j]), "  %c ", car_pieza);
 	} else {
-		strcat(tab[i][j], " ");
-		strncat(tab[i][j], &car_pieza, 1);
-		strncat(tab[i][j], &car_color, 1);
-		strcat(tab[i][j], " ");
+		snprintf(tab[i][j], sizeof(tab[i][j]), " %c%c ", car_pieza, car_color);
 	}
+
 	MovDiagonales(tab, i, j, car_color);
 }
 
 void Torre(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo) {
 	tab[i][j][0] = '\0';
+
 	if (modo_demo == true) {
-		strcat(tab[i][j], "  ");
-		strncat(tab[i][j], &car_pieza, 1);
-		strcat(tab[i][j], " ");
+		snprintf(tab[i][j], sizeof(tab[i][j]), "  %c ", car_pieza);
 	} else {
-		strcat(tab[i][j], " ");
-		strncat(tab[i][j], &car_pieza, 1);
-		strncat(tab[i][j], &car_color, 1);
-		strcat(tab[i][j], " ");
+		snprintf(tab[i][j], sizeof(tab[i][j]), " %c%c ", car_pieza, car_color);
 	}
+
 	MovRectos(tab, i, j, car_color);
 }
 
 void Caballo(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo) {
 	short int k, m, n;
-
 	tab[i][j][0] = '\0';
+
 	if (modo_demo == true) {
-		strcat(tab[i][j], "  ");
-		strncat(tab[i][j], &car_pieza, 1);
-		strcat(tab[i][j], " ");
+		snprintf(tab[i][j], sizeof(tab[i][j]), "  %c ", car_pieza);
 	} else {
-		strcat(tab[i][j], " ");
-		strncat(tab[i][j], &car_pieza, 1);
-		strncat(tab[i][j], &car_color, 1);
-		strcat(tab[i][j], " ");
+		snprintf(tab[i][j], sizeof(tab[i][j]), " %c%c ", car_pieza, car_color);
 	}
 
 	const short int saltofila[8] = {-2, -2, -1, -1, 1, 1, 2, 2};
@@ -272,32 +267,29 @@ void Caballo(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, 
 
 void Dama(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo) {
 	tab[i][j][0] = '\0';
+
 	if (modo_demo == true) {
-		strcat(tab[i][j], "  ");
-		strncat(tab[i][j], &car_pieza, 1);
-		strcat(tab[i][j], " ");
+		snprintf(tab[i][j], sizeof(tab[i][j]), "  %c ", car_pieza);
 	} else {
-		strcat(tab[i][j], " ");
-		strncat(tab[i][j], &car_pieza, 1);
-		strncat(tab[i][j], &car_color, 1);
-		strcat(tab[i][j], " ");
+		snprintf(tab[i][j], sizeof(tab[i][j]), " %c%c ", car_pieza, car_color);
 	}
+
 	MovRectos(tab, i, j, car_color);
 	MovDiagonales(tab, i, j, car_color);
 }
 
-void LeerRango(char mensaje[], short int minimo, short int maximo, char error[], short int* n) {
+void LeerRango(char mensaje[], short int minimo, short int maximo, char error[], short int *n) {
 	do {
 		printf("%s", mensaje);
 		scanf("%hd", n);
 
 		if (*n < minimo || *n > maximo) {
-			printf("%s, debe estar entre %i y %i. Intente nuevamente.\n", error, minimo, maximo);
+			printf("\n%s, debe estar entre %i y %i. Intente nuevamente.\n\n", error, minimo, maximo);
 		}
 	} while (*n < minimo || *n > maximo);
 }
 
-void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int* i, short int* j, bool primer_mov) {
+void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int *i, short int *j, bool primer_mov) {
 	do {
 		LeerRango("Ingrese la fila donde desee colocar su pieza: ", 1, 8, "[ERROR]: Fila Invalida", i);
 		LeerRango("Ingrese la columna donde desee colocar su pieza: ", 1, 8, "[ERROR]: Fila Invalida", j);
@@ -356,7 +348,7 @@ void Llamar_Pieza(char tab[][N][LONG_CAS], short int pieza, short int i, short i
 	}
 }
 
-void SeleccionarPieza(short int* pieza) {
+void SeleccionarPieza(short int *pieza) {
 	printf("[-----------] [ PIEZAS DE AJEDREZ ] [-----------]\n");
 	printf("1) Torre.\n");
 	printf("2) Alfil.\n");
@@ -365,32 +357,75 @@ void SeleccionarPieza(short int* pieza) {
 	LeerRango("Escoja la pieza que desea utilizar [Ingresando su numero correspondiente.]: ", 1, 4, "[ERROR]: Opción invalida", pieza);
 }
 
-short int CargarJugadoresArchivo(char rutajugadores[], char cedulas[][9], char nombres[][51], char claves[][101], short int max_jugs) {
+short int CargarJugadoresArchivo(char cedulas[][9], char nombres[][51], char claves[][101], short int max_jugs) {
 	int cant;
 	Jugador reg_jug;
 
 	FILE *f = fopen(RUTA_JUGADORES, "rb");
+
 	if (f == NULL) {
-		perror("[ERROR]: No se pudo abrir Jugadores.bin.");
+		printf("[ERROR]: No se pudo abrir %s.\n\n", RUTA_JUGADORES);
 		return 0;
-	}
+	} else {
+		while (fread(&reg_jug, sizeof(Jugador), 1, f) == 1 && cant < max_jugs) {
+			cant++;
+			strcpy(cedulas[cant], reg_jug.cedula);
+			strcpy(nombres[cant], reg_jug.nombre);
+			strcpy(claves[cant], reg_jug.clave);
 
-	while(fread(&reg_jug, sizeof(Jugador), 1, f) == 1 && cant < max_jugs) {
-		cant++;
-		strcpy(cedulas[cant], reg_jug.cedula);
-		strcpy(nombres[cant], reg_jug.nombre);
-		strcpy(claves[cant], reg_jug.clave);
-
-		if (cant < max_jugs) {
-			printf("[AVISO]: Se alcanzo la capacidad máxima de jugadores cargados.");
+			if (cant < max_jugs) {
+				printf("[AVISO]: Se alcanzo la capacidad máxima de jugadores cargados.");
+			}
 		}
-	}
 
-	fclose(f);
-	return cant;
+		fclose(f);
+		return cant;
+	}
 }
-/*
-int CargarUltimaPartidaArchivo(char rutajugadas[]) {
+
+int CargarUltimaPartidaArchivo() {
 	int ultima;
+	RegistroJugada reg_jugada;
+
+	FILE *f = fopen(RUTA_JUGADAS, "rb");
+
+	if (f == NULL) {
+		printf("[ERROR]: No se pudo abrir %s.\n\n", RUTA_JUGADAS);
+		return 0;
+	} else {
+		while (fread(&reg_jugada, sizeof(RegistroJugada), 1, f) == 1) {
+			if (reg_jugada.nropartida > ultima) {
+				ultima = reg_jugada.nropartida;
+			}
+		}
+		fclose(f);
+		return ultima;
+	}
 }
-*/
+
+void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_pieza[], short int fila, short int col, short int alcanzo_peon, short int acumulado_peones) {
+	char fecha[11], hora[6];
+	RegistroJugada reg_jugada;
+
+	time_t tiempo = time(NULL);
+	struct tm *t = localtime(&tiempo);
+
+	reg_jugada.nropartida = nropartida;
+	strcpy(reg_jugada.cedula, ced_jug);
+	strftime(reg_jugada.fecha, sizeof(reg_jugada.fecha), "%d-%m-%Y", t);
+	strftime(reg_jugada.hora, sizeof(reg_jugada.hora), "%H:%M", t);
+	strcpy(reg_jugada.pieza, nomb_pieza);
+	snprintf(reg_jugada.destino, sizeof(reg_jugada.destino), "(%i,%i)", fila, col);
+	reg_jugada.alcanzopeon = alcanzo_peon;
+	reg_jugada.acumuladopeones = acumulado_peones;
+
+	FILE *f = fopen(RUTA_JUGADAS, "ab");
+
+	if (f == NULL) {
+		printf("[ERROR]: No se pudo abrir %s.\n\n", RUTA_JUGADAS);
+		return;
+	} else {
+		fwrite(&reg_jugada, sizeof(reg_jugada), 1, f);
+		fclose(f);
+	}
+}
