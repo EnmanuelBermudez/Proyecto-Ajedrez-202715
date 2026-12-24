@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #include <string.h>
 #include <time.h>
+#include <stdlib.h>
 
 #define N 8 // Tamaño del tablero N x N
 #define LONG_CAS 5 // Longitud de las casillas
@@ -52,34 +53,29 @@ int CargarUltimaPartidaArchivo();
 void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_pieza[], short int fila, short int col, short int alcanzo_peon, short int acumulado_peones);
 int BuscarJugador(char cedulas[][10], int cant, char ced[]);
 int Acceso(char cedulas[][10], char claves[][101], int cant, int num_jug, int pos_anterior);
-
-/*void ElegirColor(char jug_1[], char jug_2[], char *nomb_color1[], char *car_color1. char *nomb_color2, char *car_color2);
-void MostrarDatosJugador(int num_jug, char ced[], char nomb_jug[], char nomb_color[], char nomb_pieza[], int puntos);
-void GeneradorPosPeon(char tab[][N][LONG_CAS], char car_peon);
+void ElegirColor(char jug_1[], char jug_2[], char nomb_color1[], char *car_color1, char *nomb_color2, char *car_color2);
+void MostrarDatosJugador(short int num_jug, char ced[], char nomb_jug[], char nomb_color[], char nomb_pieza[], short int puntos);
+void GeneradorPosPeon(char tab[][N][LONG_CAS], char car_peon[]);
 void PosRandomPeones(char tab[][N][LONG_CAS]);
 void LimpiarMovimiento(char tab[][N][LONG_CAS]);
-void Movimiento (char rutajugadas[]. int nropartida, char ced_jug[], char tab[][N][LONG_CAS], char nomb_jug[], int pieza, int *fila, int *col, bool modo_demo, char *nomb_pieza[], char *car_pieza, char car_color, int *puntos);
+
+/*void Movimiento (char rutajugadas[]. int nropartida, char ced_jug[], char tab[][N][LONG_CAS], char nomb_jug[], int pieza, int *fila, int *col, bool modo_demo, char *nomb_pieza[], char *car_pieza, char car_color, int *puntos);
 void Jugada(char rutajugadas[], int nropartida, char tab[][N][LONG_CAS], char ced_jug1[], char nomb_jug1[], char ced_jug2[], char nomb_jug2[], int pieza1, int pieza2, char nomb_color1[], char car_color1, char nomb_color2[], char car_color2);
 void Reto3_AccesoJuego();
 */
 
 void main() {
-	char nomb_pieza[8], cedulas[5][10], nombres[5][51], claves[5][101], car_pieza, car_color = 'B', tab[N][N][LONG_CAS];
+	char nomb_color1[8], nomb_color2[8], car_color1, car_color2, nomb_pieza[8], cedulas[5][10], nombres[5][51], claves[5][101], car_pieza, tab[N][N][LONG_CAS];
 	short int i;
 	int max = 100, j;
-	strcpy(cedulas[4], "11111111");
-	strcpy (claves[4], "123");
+
 	InicializarTablero(tab);
-	SeleccionarPieza(&i);
-	Nombrar_Pieza(i, nomb_pieza, &car_pieza);
-	Llamar_Pieza(tab, i, 5, 5, false, nomb_pieza, &car_pieza, car_color);
+	PosRandomPeones(tab);
+	Alfil(tab, 5, 5, 'A', 'N', false);
 	MostrarTablero(tab);
-	GuardarJugadaArchivo(15, "11111111", "Dama", 5, 4, 1, 2);
-	CargarJugadoresArchivo(cedulas, nombres, claves, max);
-	CargarUltimaPartidaArchivo();
-	j = BuscarJugador(cedulas, 15, "11111111");
-	printf("%i\n", j);
-	Acceso(cedulas, claves, 5, 5, 0);
+
+	LimpiarMovimiento(tab);
+	MostrarTablero(tab);
 // 	Reto3_AccesoJuego();
 }
 
@@ -115,9 +111,9 @@ bool DelimitarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color
 		strcpy(tab[m][n], "  X ");
 		limite = true;
 	} else {
-		if (tab[m][n] == " PB " && car_color == 'N') {
+		if (strcmp(tab[m][n], " PB ") == 0 && car_color == 'N') {
 			strcpy(tab[m][n], " CB ");
-		} else if (tab[m][n] == " PN " && car_color == 'B') {
+		} else if (strcmp(tab[m][n], " PN ") == 0 && car_color == 'B') {
 			strcpy(tab[m][n], " CN ");
 		}
 		limite = false;
@@ -140,6 +136,9 @@ bool DelimitarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color
 	+ Cambiar de "for" a "while" la busqueda en BuscarJugador().
 	+ Si es posible, convertir int a short int en Acceso().
 	+ Si es posible, diferenciar mejor ced y clave en Acceso().
+	+ Si es posible, cambiar num_jug de short int a char en MostrarDatosJugador().
+	+ Cambiar "car_peon" por "cad_peon" en GeneradorPosPeon().
+	+ Inicializar i y j dentro de sus respectivos ciclos en LimpiarMovimiento().
 
 	ERRORES:
 	+ Ciclo infinito al colocar un caracter en "LeerRango()".
@@ -149,9 +148,9 @@ void ColocarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color) 
 	if (strcmp(tab[m][n], " __ ") == 0) {
 		strcpy(tab[m][n], "  X ");
 	} else {
-		if (tab[m][n] == " PB " && car_color == 'N') {
+		if (strcmp(tab[m][n], " PB ") == 0 && car_color == 'N') {
 			strcpy(tab[m][n], " CB ");
-		} else if (tab[m][n] == " PN " && car_color == 'B') {
+		} else if (strcmp(tab[m][n], " PN ") == 0 && car_color == 'B') {
 			strcpy(tab[m][n], " CN ");
 		}
 	}
@@ -491,5 +490,71 @@ int Acceso(char cedulas[][10], char claves[][101], int cant, int num_jug, int po
 		}
 	}
 	return pos;
+}
+
+void ElegirColor(char jug_1[], char jug_2[], char nomb_color1[], char *car_color1, char *nomb_color2, char *car_color2) {
+	short int eleccion;
+
+	printf("[ ¿Qué jugador sera el blanco? ]\n");
+	printf("[1] %s\n", jug_1);
+	printf("[2] %s\n", jug_2);
+	LeerRango("Opción: ", 1, 2, "[ERROR]: Valor invalido", &eleccion);
+
+	switch (eleccion) {
+		case 1:
+			strcpy(nomb_color1, "Blanco");
+			*car_color1 = 'B';
+			strcpy(nomb_color2, "Negro");
+			*car_color2 = 'N';
+			break;
+
+		case 2:
+			strcpy(nomb_color1, "Negro");
+			*car_color1 = 'N';
+			strcpy(nomb_color2, "Blanco");
+			*car_color2 = 'B';
+			break;
+	}
+}
+
+void MostrarDatosJugador(short int num_jug, char ced[], char nomb_jug[], char nomb_color[], char nomb_pieza[], short int puntos) {
+	printf("[Jugador %i]: %s | %s | %s %s\n", num_jug, nomb_jug, ced, nomb_pieza, nomb_color);
+	printf("{ PUNTUACIÓN: %i }\n", puntos);
+}
+
+void GeneradorPosPeon(char tab[][N][LONG_CAS], char car_peon[]) {
+	short int cont = 0, fila, col;
+	srand(time(NULL));
+
+	do {
+		do {
+			fila = (rand() % 8) + 1;
+			col = (rand() % 8) + 1;
+		} while (strcmp(tab[fila][col], " __ ") != 0);
+
+		strcpy(tab[fila][col], car_peon);
+		cont++;
+	} while (cont != 5);
+}
+
+void PosRandomPeones(char tab[][N][LONG_CAS]) {
+	GeneradorPosPeon(tab, " PN ");
+	GeneradorPosPeon(tab, " PB ");
+}
+
+void LimpiarMovimiento(char tab[][N][LONG_CAS]) {
+	short int i, j;
+
+	for (i = 1; i <= 8; i++) {
+		for (j = 1; j <= 8; j++) {
+			if (strcmp(tab[i][j], "  X ") == 0) {
+				strcpy(tab[i][j], " __ ");
+			} else if (strcmp(tab[i][j], " CB ") == 0) {
+				strcpy(tab[i][j], " PB ");
+			} else if (strcmp(tab[i][j], " CN ") == 0) {
+				strcpy(tab[i][j], " PN ");
+			}
+		}
+	}
 }
 
