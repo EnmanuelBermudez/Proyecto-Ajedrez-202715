@@ -643,13 +643,13 @@ void Reto3_AccesoJuego() {
 			printf("[===] [ ACCESO AL JUEGO ] [===]\n");
 			pos_jug_1 = Acceso(cedulas, claves, cant, 1, 0);
 
-			if (pos_jug_1 != 0) {
+			if (pos_jug_1 == 0) {
 				printf("\n[ ACCESO DENEGADO ]: Se agotaron los intetos del Jugador 1.\n\n");
 			} else {
 				printf("[ - Bienvenido %s. - ]\n\n", nombres[pos_jug_1]);
 				pos_jug_2 = Acceso(cedulas, claves, cant, 2, pos_jug_1);
 
-				if (pos_jug_2 != 0) {
+				if (pos_jug_2 == 0) {
 					printf("\n[ ACCESO DENEGADO ]: Se agotaron los intentos del jugador 2.\n\n");
 				} else {
 					printf("[ - Bienvenido %s. - ]\n\n", nombres[pos_jug_2]);
