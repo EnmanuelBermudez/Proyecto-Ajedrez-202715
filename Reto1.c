@@ -31,7 +31,7 @@ void drenarLinea(void) {
 }
 
 // Lee una línea sin '\n'; devuelve 1 si cupo completa, 0 si hubo truncamiento o EOF
-static int leerLinea(char *dest, size_t tam) {
+int leerLinea(char *dest, size_t tam) {
     if (tam == 0 || !fgets(dest, (int)tam, stdin)) return 0;
     size_t len = strlen(dest);
     if (len > 0 && dest[len - 1] == '\n') {
@@ -42,7 +42,7 @@ static int leerLinea(char *dest, size_t tam) {
     return 0;
 }
 
-static int leerEnteroRango(const char *prompt, int minVal, int maxVal, const char *errMsg) {
+int leerEnteroRango(const char *prompt, int minVal, int maxVal, const char *errMsg) {
     char buf[32], extra;
     int val;
     while (1) { // Bucle hasta que se ingrese un valor válido
