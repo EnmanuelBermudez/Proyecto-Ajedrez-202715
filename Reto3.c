@@ -535,8 +535,8 @@ void PosRandomPeones(char tab[][N][LONG_CAS]) {
 void LimpiarMovimiento(char tab[][N][LONG_CAS]) {
 	short int i, j;
 
-	for (i = 1; i < 8; i++) {
-		for (j = 1; j < 8; j++) {
+	for (i = 0; i < N; i++) {
+		for (j = 0; j < N; j++) {
 			if (strcmp(tab[i][j], "  X ") == 0) {
 				strcpy(tab[i][j], " __ ");
 			} else if (strcmp(tab[i][j], " CB ") == 0) {
@@ -637,19 +637,19 @@ void Reto3_AccesoJuego() {
 		cant = CargarJugadoresArchivo(cedulas, nombres, claves);
 		ultimo_mov = CargarUltimaPartidaArchivo();
 
-/*		if (cant < 2) {
+		if (cant < 2) {
 			printf("[ERROR]: Se requieren al menos 2 jugadores registrados en Jugadores.bin para jugar.\n\n");
-		} else { */
+		} else {
 			printf("[===] [ ACCESO AL JUEGO ] [===]\n");
 			pos_jug_1 = Acceso(cedulas, claves, cant, 1, 0);
 
-			if (pos_jug_1 != 0) { //Cambiar a == para que funcione con los demas retos.
+			if (pos_jug_1 != 0) {
 				printf("\n[ ACCESO DENEGADO ]: Se agotaron los intetos del Jugador 1.\n\n");
 			} else {
 				printf("[ - Bienvenido %s. - ]\n\n", nombres[pos_jug_1]);
 				pos_jug_2 = Acceso(cedulas, claves, cant, 2, pos_jug_1);
 
-				if (pos_jug_2 != 0) { //Cambiar a == para que funcione con los demas retos.
+				if (pos_jug_2 != 0) {
 					printf("\n[ ACCESO DENEGADO ]: Se agotaron los intentos del jugador 2.\n\n");
 				} else {
 					printf("[ - Bienvenido %s. - ]\n\n", nombres[pos_jug_2]);
@@ -667,7 +667,7 @@ void Reto3_AccesoJuego() {
 					Jugada(nropartida, tab, cedulas[pos_jug_1], nombres[pos_jug_1], cedulas[pos_jug_2], nombres[pos_jug_2], pieza1, pieza2, nomb_color1, car_color1, nomb_color2, car_color2);
 				}
 			}
-//		}
+		}
 
 		fclose(f);
 	}
