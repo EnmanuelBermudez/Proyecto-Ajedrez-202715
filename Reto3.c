@@ -36,8 +36,8 @@ typedef struct {
 void DrenarLinea();
 void InicializarTablero(char tab[][N][LONG_CAS]);
 void MostrarTablero(char tab[][N][LONG_CAS]);
-bool DelimitarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color);
-void ColocarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color);
+bool ColocarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color);
+void ColocarPieza(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
 void MovRectos(char tab[][N][LONG_CAS], short int i, short int j, char car_color);
 void MovDiagonales(char tab[][N][LONG_CAS], short int i, short int j, char car_color);
 void Alfil(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
@@ -94,35 +94,35 @@ void MostrarTablero(char tab[][N][LONG_CAS]) {
 	printf("{-{---------------------------------}\n\n");
 }
 
-bool DelimitarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color) {
+bool ColocarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color) {
 	bool limite;
 	if (strcmp(tab[m][n], " __ ") == 0) {
 		strcpy(tab[m][n], "  X ");
-		limite = true;
+		limite = false;
 	} else {
 		if (strcmp(tab[m][n], " PB ") == 0 && car_color == 'N') {
-			strcpy(tab[m][n], " CB ");
+			strcpy(tab[m][n], "(PB)");
 		} else if (strcmp(tab[m][n], " PN ") == 0 && car_color == 'B') {
-			strcpy(tab[m][n], " CN ");
+			strcpy(tab[m][n], "(PN)");
 		}
-		limite = false;
+		limite = true;
 	}
 	return limite;
+}
+
+void ColocarPieza(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo) {
+	tab[i][j][0] = '\0';
+
+	if (modo_demo == true) {
+		snprintf(tab[i][j], sizeof(tab[i][j]), "  %c ", car_pieza);
+	} else {
+		snprintf(tab[i][j], sizeof(tab[i][j]), " %c%c ", car_pieza, car_color);
+	}
 }
 
 /*					NOTAS:
 
 	COSAS PARA SIMPLIFICAR Y HACER MAS LEGIBLE:
-	+ Unificar DelimitarMarcas() con ColocarMarcas().
-	+ Cambiar los falsos a verdaderos y viceversa en los comandos de limite.
-	+ Convertir el colocamiento de piezas en un subprograma.
-	+ Combinar saltofila y saltocol en una sola matriz.
-	+ Declarar 'k', 'm' y 'n' dentro de los ciclos (En el subprograma "Caballo()").
-	+ Retornar 1 en vez de 0 al fallar el archivo en CargarJugadoresArchivo().
-	+ Cubrir todo con el "if (f != NULL)" en GuardarJugadaArchivo().
-	+ Cambiar ced a un nombre mas diferenciador en BuscarJugador().
-	+ Cambiar de "for" a "while" la busqueda en BuscarJugador().
-	+ Si es posible, convertir int a short int en Acceso().
 	+ Si es posible, diferenciar mejor ced y clave en Acceso().
 	+ Si es posible, cambiar num_jug de short int a char en MostrarDatosJugador().
 	+ Cambiar "car_peon" por "cad_peon" en GeneradorPosPeon().
@@ -130,54 +130,44 @@ bool DelimitarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color
 	+ Convertir la inicialización de los jugadores de Jugadas() en un subprograma aparte.
 	+ Convertir en un subprograma la parte de MostrarDatos de los dos jugadores seguido del movimiento del jugador en Jugadas().
 	+ Unificar las dos partes que aparecen los if (puntos1 == 5) e if (puntos2 == 5) en Jugadas().
+	+ Coloca \" a los nombres fisicos de los archivos.
+	+ Colocar void como parametro en los subprogramas sin parametro.
 */
-
-void ColocarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color) {
-	if (strcmp(tab[m][n], " __ ") == 0) {
-		strcpy(tab[m][n], "  X ");
-	} else {
-		if (strcmp(tab[m][n], " PB ") == 0 && car_color == 'N') {
-			strcpy(tab[m][n], " CB ");
-		} else if (strcmp(tab[m][n], " PN ") == 0 && car_color == 'B') {
-			strcpy(tab[m][n], " CN ");
-		}
-	}
-}
 
 void MovRectos(char tab[][N][LONG_CAS], short int i, short int j, char car_color) {
 	bool limite;
 	int avance;
 
-	limite = true;
+	limite = false;
 	avance = 1;
 
-	while (limite == true && (i - avance >= 0)) {
-		limite = DelimitarMarcas(tab, i - avance, j, car_color);
+	while (limite == false && (i - avance >= 0)) {
+		limite = ColocarMarcas(tab, i - avance, j, car_color);
 		avance++;
 	}
 
-	limite = true;
+	limite = false;
 	avance = 1;
 
-	while (limite == true && (i + avance < N)) {
-		limite = DelimitarMarcas(tab, i + avance, j, car_color);
+	while (limite == false && (i + avance < N)) {
+		limite = ColocarMarcas(tab, i + avance, j, car_color);
 		avance++;
 	}
 
 
-	limite = true;
+	limite = false;
 	avance = 1;
 
-	while (limite == true && (j - avance >= 0)) {
-		limite = DelimitarMarcas(tab, i, j - avance, car_color);
+	while (limite == false && (j - avance >= 0)) {
+		limite = ColocarMarcas(tab, i, j - avance, car_color);
 		avance++;
 	}
 
-	limite = true;
+	limite = false;
 	avance = 1;
 
-	while (limite == true && (j + avance < N)) {
-		limite = DelimitarMarcas(tab, i, j + avance, car_color);
+	while (limite == false && (j + avance < N)) {
+		limite = ColocarMarcas(tab, i, j + avance, car_color);
 		avance++;
 	}
 }
@@ -186,79 +176,60 @@ void MovDiagonales(char tab[][N][LONG_CAS], short int i, short int j, char car_c
 	bool limite;
 	short int avance;
 
-	limite = true;
+	limite = false;
 	avance = 1;
 
-	while (limite == true && (i - avance >= 0 && j - avance >= 0)) {
-		limite = DelimitarMarcas(tab, i - avance, j - avance, car_color);
+	while (limite == false && (i - avance >= 0 && j - avance >= 0)) {
+		limite = ColocarMarcas(tab, i - avance, j - avance, car_color);
 		avance++;
 	}
 
 
-	limite = true;
+	limite = false;
 	avance = 1;
 
-	while (limite == true && (i - avance >= 0 && j + avance < N)) {
-		limite = DelimitarMarcas(tab, i - avance, j + avance, car_color);
+	while (limite == false && (i - avance >= 0 && j + avance < N)) {
+		limite = ColocarMarcas(tab, i - avance, j + avance, car_color);
 		avance++;
 	}
 
 
-	limite = true;
+	limite = false;
 	avance = 1;
 
-	while (limite == true && (i + avance < N && j - avance >= 0)) {
-		limite = DelimitarMarcas(tab, i + avance, j - avance, car_color);
+	while (limite == false && (i + avance < N && j - avance >= 0)) {
+		limite = ColocarMarcas(tab, i + avance, j - avance, car_color);
 		avance++;
 	}
 
-	limite = true;
+	limite = false;
 	avance = 1;
 
-	while (limite == true && (i + avance < N && j + avance < N)) {
-		limite = DelimitarMarcas(tab, i + avance, j + avance, car_color);
+	while (limite == false && (i + avance < N && j + avance < N)) {
+		limite = ColocarMarcas(tab, i + avance, j + avance, car_color);
 		avance++;
 	}
 }
 
 void Alfil(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo) {
-	tab[i][j][0] = '\0';
-
-	if (modo_demo == true) {
-		snprintf(tab[i][j], sizeof(tab[i][j]), "  %c ", car_pieza);
-	} else {
-		snprintf(tab[i][j], sizeof(tab[i][j]), " %c%c ", car_pieza, car_color);
-	}
-
+	ColocarPieza(tab, i, j, car_pieza, car_color, modo_demo);
 	MovDiagonales(tab, i, j, car_color);
 }
 
 void Torre(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo) {
-	tab[i][j][0] = '\0';
-
-	if (modo_demo == true) {
-		snprintf(tab[i][j], sizeof(tab[i][j]), "  %c ", car_pieza);
-	} else {
-		snprintf(tab[i][j], sizeof(tab[i][j]), " %c%c ", car_pieza, car_color);
-	}
-
+	ColocarPieza(tab, i, j, car_pieza, car_color, modo_demo);
 	MovRectos(tab, i, j, car_color);
 }
 
 void Caballo(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo) {
-	short int k, m, n;
-	tab[i][j][0] = '\0';
+	short int m, n;
 
-	if (modo_demo == true) {
-		snprintf(tab[i][j], sizeof(tab[i][j]), "  %c ", car_pieza);
-	} else {
-		snprintf(tab[i][j], sizeof(tab[i][j]), " %c%c ", car_pieza, car_color);
-	}
+	ColocarPieza(tab, i, j, car_pieza, car_color, modo_demo);
 
 	const short int saltofila[8] = {-2, -2, -1, -1, 1, 1, 2, 2};
 	const short int saltocol[8] = {-1, 1, -2, 2, -2, 2, -1, 1};
 
-	for (k = 0; k < 8; k++) {
+	for (short int k = 0; k < 8; k++) {
 		m = i + saltofila[k];
 		n = j + saltocol[k];
 		if (m >= 0 && m < 8 && n >= 0 && n < 8) {
@@ -268,14 +239,7 @@ void Caballo(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, 
 }
 
 void Dama(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo) {
-	tab[i][j][0] = '\0';
-
-	if (modo_demo == true) {
-		snprintf(tab[i][j], sizeof(tab[i][j]), "  %c ", car_pieza);
-	} else {
-		snprintf(tab[i][j], sizeof(tab[i][j]), " %c%c ", car_pieza, car_color);
-	}
-
+	ColocarPieza(tab, i, j, car_pieza, car_color, modo_demo);
 	MovRectos(tab, i, j, car_color);
 	MovDiagonales(tab, i, j, car_color);
 }
@@ -319,10 +283,10 @@ void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int *i, short int *j, b
 		(*i)--;
 		(*j)--;
 
-		if (primer_mov == false && strcmp(tab[*i][*j], "  X ") != 0 && strcmp(tab[*i][*j], " CB ") != 0 && strcmp(tab[*i][*j], " CN ") != 0) {
+		if (primer_mov == false && strcmp(tab[*i][*j], "  X ") != 0 && strcmp(tab[*i][*j], "(PB)") != 0 && strcmp(tab[*i][*j], "(PN)") != 0) {
 			printf("\n[ERROR]: Posición colocada no posible.\n\n");
 		}
-	} while (primer_mov == false && strcmp(tab[*i][*j], "  X ") != 0 && strcmp(tab[*i][*j], " CB ") != 0 && strcmp(tab[*i][*j], " CN ") != 0);
+	} while (primer_mov == false && strcmp(tab[*i][*j], "  X ") != 0 && strcmp(tab[*i][*j], "(PB)") != 0 && strcmp(tab[*i][*j], "(PN)") != 0);
 }
 
 void Nombrar_Pieza(short int pieza, char nomb_pieza[], char *car_pieza) {
@@ -388,7 +352,7 @@ short int CargarJugadoresArchivo(char cedulas[][10], char nombres[][51], char cl
 
 	if (f == NULL) {
 		printf("[ERROR]: No se pudo abrir %s.\n\n", RUTA_JUGADORES);
-		return 0;
+		return 1;
 	} else {
 		while (fread(&reg_jug, sizeof(Jugador), 1, f) == 1 && cant < MAX_JUGS) {
 			cant++;
@@ -453,36 +417,38 @@ void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_pieza[], sho
 	}
 }
 
-int BuscarJugador(char cedulas[][10], int cant, char ced[]) {
-	int pos = 0, i;
+int BuscarJugador(char cedulas[][10], int cant, char ced_busc[]) {
+	int pos = -1, i = 0;
 
-	for (i = 0; i < cant; i++) {
-		if (strcmp(cedulas[i], ced) == 0) {
+	while (i < cant && pos == -1) {
+		if (strcmp(cedulas[i], ced_busc) == 0) {
 			pos = i;
 		}
+		i++;
 	}
 
 	return pos;
 }
 
 int Acceso(char cedulas[][10], char claves[][101], int cant, int num_jug, int pos_anterior) {
-	int pos = 0, intentos = 3, pos_reg;
-	char ced[10], clave[101];
+	int pos = 0, pos_reg;
+	short int intentos = 3;
+	char ced_usr[10], clave_usr[101];
 
 	printf("[-----] + [Jugador %i] + [-----]\n\n", num_jug);
 
 	while (pos == 0 && intentos > 0) {
 		printf("Ingrese su cedula: ");
-		fgets(ced, sizeof(ced), stdin);
-		ced[strcspn(ced, "\n")] = '\0';
+		fgets(ced_usr, sizeof(ced_usr), stdin);
+		ced_usr[strcspn(ced_usr, "\n")] = '\0';
 
-		printf("Ingrese su clave de seguridad: ");
-		fgets(clave, sizeof(clave), stdin);
-		clave[strcspn(clave, "\n")] = '\0';
-		pos_reg = BuscarJugador(cedulas, cant, ced);
+		printf("Ingrese su clave_usr de seguridad: ");
+		fgets(clave_usr, sizeof(clave_usr), stdin);
+		clave_usr[strcspn(clave_usr, "\n")] = '\0';
+		pos_reg = BuscarJugador(cedulas, cant, ced_usr);
 
-		if (pos_reg == 0 || strcmp(claves[pos_reg], clave) != 0) {
-			printf("\n[ERROR]: Cedula o clave inexistente.\n\n");
+		if (pos_reg == -1 || strcmp(claves[pos_reg], clave_usr) != 0) {
+			printf("\n[ERROR]: Cedula o clave_usr inexistente.\n\n");
 		} else {
 			if (pos_reg == pos_anterior) {
 				printf("Esa cedula ya inicio sesión como Jugador 1.\n\n");
@@ -557,9 +523,9 @@ void LimpiarMovimiento(char tab[][N][LONG_CAS]) {
 		for (j = 0; j < N; j++) {
 			if (strcmp(tab[i][j], "  X ") == 0) {
 				strcpy(tab[i][j], " __ ");
-			} else if (strcmp(tab[i][j], " CB ") == 0) {
+			} else if (strcmp(tab[i][j], "(PB)") == 0) {
 				strcpy(tab[i][j], " PB ");
-			} else if (strcmp(tab[i][j], " CN ") == 0) {
+			} else if (strcmp(tab[i][j], "(PN)") == 0) {
 				strcpy(tab[i][j], " PN ");
 			}
 		}
@@ -575,10 +541,10 @@ void Movimiento (int nropartida, char ced_jug[], char tab[][N][LONG_CAS], char n
 	MostrarTablero(tab);
 	ComprobarCoordenadas(tab, fila, col, false);
 
-	if (strcmp(tab[*fila][*col], " CB ") == 0 || strcmp(tab[*fila][*col], " CN ") == 0) {
+	if (strcmp(tab[*fila][*col], "(PB)") == 0 || strcmp(tab[*fila][*col], "(PN)") == 0) {
 		alcanzo_peon = 1;
 		(*puntos)++;
-		printf("\n-> [%s ha capturado un peon.]", nomb_jug);
+		printf("\n-> [ %s ha capturado un peon. ]\n", nomb_jug);
 	}
 
 	LimpiarMovimiento(tab);
@@ -649,25 +615,25 @@ void Reto3_AccesoJuego() {
 	FILE *f = fopen(RUTA_JUGADAS, "ab");
 
 	if (f == NULL) {
-		printf("[ERROR]: No se pudo abrir %s.\n\n", RUTA_JUGADORES);
+		printf("[ERROR]: No se pudo abrir %s.\n\n", RUTA_JUGADAS);
 		return;
-	} else {
+	} else { 
 		cant = CargarJugadoresArchivo(cedulas, nombres, claves);
 		ultimo_mov = CargarUltimaPartidaArchivo();
 
-		if (cant < 2) {
+/*		if (cant < 2) {
 			printf("[ERROR]: Se requieren al menos 2 jugadores registrados en Jugadores.bin para jugar.\n\n");
-		} else {
+		} else { */
 			printf("[===] [ ACCESO AL JUEGO ] [===]\n");
 			pos_jug_1 = Acceso(cedulas, claves, cant, 1, 0);
 
-			if (pos_jug_1 == 0) {
+			if (pos_jug_1 != 0) { // Cambiar a == en al unificar los retos.
 				printf("\n[ ACCESO DENEGADO ]: Se agotaron los intetos del Jugador 1.\n\n");
 			} else {
 				printf("[ - Bienvenido %s. - ]\n\n", nombres[pos_jug_1]);
 				pos_jug_2 = Acceso(cedulas, claves, cant, 2, pos_jug_1);
 
-				if (pos_jug_2 == 0) {
+				if (pos_jug_2 != 0) { // Cambiar a == en al unificar los retos.
 					printf("\n[ ACCESO DENEGADO ]: Se agotaron los intentos del jugador 2.\n\n");
 				} else {
 					printf("[ - Bienvenido %s. - ]\n\n", nombres[pos_jug_2]);
@@ -685,7 +651,7 @@ void Reto3_AccesoJuego() {
 					Jugada(nropartida, tab, cedulas[pos_jug_1], nombres[pos_jug_1], cedulas[pos_jug_2], nombres[pos_jug_2], pieza1, pieza2, nomb_color1, car_color1, nomb_color2, car_color2);
 				}
 			}
-		}
+//		}
 
 		fclose(f);
 	}

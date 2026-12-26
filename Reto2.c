@@ -1,7 +1,8 @@
-#include<stdio.h>       
-#include<stdlib.h>      
-#include<string.h>     
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
 #include<math.h>       //para lo de valor absoluto (abs)
+
 #define CELL 8          //Tamaño de celdas del tablero
 #define N 9             //para usar índices del 1 al 8
 
