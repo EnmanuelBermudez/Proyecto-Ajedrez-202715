@@ -45,7 +45,7 @@ void Torre(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, ch
 void Caballo(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
 void Dama(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
 short int LeerLinea(char *dest, size_t tam);
-short int LeerRango(const char prompt[], short int minval, short int maxval, char errmsg);
+short int LeerRango(const char prompt[], short int minval, short int maxval, char errmsg[]);
 void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int *i, short int *j, bool primer_mov);
 void Nombrar_Pieza(short int pieza, char nomb_pieza[], char *car_pieza);
 void Llamar_Pieza(char tab[][N][LONG_CAS], short int pieza, short int i, short int j, bool modo_demo, char nomb_pieza[], char *car_pieza, char car_color);
@@ -65,9 +65,7 @@ void Jugada(int nropartida, char tab[][N][LONG_CAS], char ced_jug1[], char nomb_
 void Reto3_AccesoJuego();
 
 void main() {
-	short int n;
-	LeerRango("Ingrese: ", 1, 3, "ERROR", &n);
-// 	Reto3_AccesoJuego();
+	Reto3_AccesoJuego();
 }
 
 void DrenarLinea() {
@@ -132,9 +130,6 @@ bool DelimitarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color
 	+ Convertir la inicialización de los jugadores de Jugadas() en un subprograma aparte.
 	+ Convertir en un subprograma la parte de MostrarDatos de los dos jugadores seguido del movimiento del jugador en Jugadas().
 	+ Unificar las dos partes que aparecen los if (puntos1 == 5) e if (puntos2 == 5) en Jugadas().
-
-	ERRORES:
-	+ En LeerRango(), al colocar un numero permitido seguido de varios caracteres, aun si los caracteres no van el numero permitido si entra.
 */
 
 void ColocarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color) {
@@ -288,7 +283,7 @@ void Dama(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, cha
 short int LeerLinea(char *dest, size_t tam) {
 	if (tam == 0 || !fgets(dest, (int)tam, stdin)) return 0;
 
-	size_t len = strlen(dest)
+	size_t len = strlen(dest);
 
 	if (len > 0 && dest[len - 1] == '\n') {
 		dest[len - 1] = '\0';
@@ -302,21 +297,25 @@ short int LeerLinea(char *dest, size_t tam) {
 short int LeerRango(const char prompt[], short int minval, short int maxval, char errmsg[]) {
 	char buf[32], extra;
 	short int val;
+	bool verif;
 
 	do {
-		printf("%s", mensaje);
-		LeerLinea(buf, sizeof(buf)
-		sscanf(buf, " %d %c"), &val, &extra);
-		printf("\n%s, debe estar entre %i y %i. Intente nuevamente.\n\n", errmsg, minval, maxval);
-	} while (val < minval || val > maxval);
+		printf("%s", prompt);
+
+		if (LeerLinea(buf, sizeof(buf)) == 1 && sscanf(buf, " %d %c", &val, &extra) == 1 && val >= minval && val <= maxval) {
+			verif = true;
+		} else {
+			printf("\n%s, debe estar entre %i y %i. Intente nuevamente.\n\n", errmsg, minval, maxval);
+		}
+	} while (verif == false);
 
 	return val;
 }
 
 void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int *i, short int *j, bool primer_mov) {
 	do {
-		LeerRango("Ingrese la fila donde desee colocar su pieza: ", 1, 8, "[ERROR]: Fila Invalida", i);
-		LeerRango("Ingrese la columna donde desee colocar su pieza: ", 1, 8, "[ERROR]: Fila Invalida", j);
+		*i = LeerRango("Ingrese la fila donde desee colocar su pieza: ", 1, 8, "[ERROR]: Fila Invalida");
+		*j = LeerRango("Ingrese la columna donde desee colocar su pieza: ", 1, 8, "[ERROR]: Fila Invalida");
 		(*i)--;
 		(*j)--;
 
@@ -378,7 +377,7 @@ void SeleccionarPieza(short int *pieza) {
 	printf("2) Alfil.\n");
 	printf("3) Caballo.\n");
 	printf("4) Dama.\n");
-	*pieza = LeerRango("Escoja la pieza que desea utilizar [Ingresando su numero correspondiente.]: ", 1, 4, "[ERROR]: Opción invalida", pieza);
+	*pieza = LeerRango("Escoja la pieza que desea utilizar [Ingresando su numero correspondiente.]: ", 1, 4, "[ERROR]: Opción invalida");
 }
 
 short int CargarJugadoresArchivo(char cedulas[][10], char nombres[][51], char claves[][101]) {
@@ -507,7 +506,7 @@ void ElegirColor(char jug_1[], char jug_2[], char nomb_color1[], char *car_color
 	printf("[ ¿Qué jugador sera el blanco? ]\n");
 	printf("[1] %s\n", jug_1);
 	printf("[2] %s\n", jug_2);
-	*eleccion = LeerRango("Opción: ", 1, 2, "[ERROR]: Valor invalido");
+	eleccion = LeerRango("Opción: ", 1, 2, "[ERROR]: Valor invalido");
 
 	switch (eleccion) {
 		case 1:
