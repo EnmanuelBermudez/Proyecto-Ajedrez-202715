@@ -3,8 +3,11 @@
 
 #define RUTA_JUGADORES "Jugadores.bin"
 #define RUTA_JUGADAS "Jugadas.bin"
+#define N 8
+#define LONG_CAS 5
 
 #include <stdio.h>
+#include <stdbool.h>
 
 typedef struct {
 	char cedula[10];
@@ -29,9 +32,12 @@ typedef struct {
 	short int acumuladopeones;
 } RegistroJugada;
 
+// { -------- { SUBPROGRAMAS COMPARTIDOS ENTRE RETOS } ---------------------------- }
+
 void DrenarLinea(void);
 short int LeerLinea(char *dest, size_t tam);
 short int LeerRango(const char prompt[], short int minval, short int maxval, char errmsg[]);
+void LlamarPieza(char tab[][N][LONG_CAS], short int pieza, int i, int j, char nomb_pieza[], char *car_pieza, char *car_color, bool modo_demo, bool *ini_arriba, bool *ini_abajo, bool primer_mov);
 void InicializarTablero(char tab[][N][LONG_CAS]);
 void MostrarTablero(char tab[][N][LONG_CAS]);
 bool ColocarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color);
@@ -41,6 +47,12 @@ void Torre(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, ch
 void Caballo(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
 void Dama(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
 void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int *i, short int *j, bool primer_mov);
-void SeleccionarPieza(short int *pieza);
+void SeleccionarPieza(short int *pieza, bool modo_demo, bool *ciclo_mov);
+
+
+// { -------- { SUBPROGRAMAS PRINCIPALES DE LOS RETOS } ---------------------------- }
+
+void Reto1_Registro(void);
+void Reto2_MovimientosBasicos(void);
 
 #endif
