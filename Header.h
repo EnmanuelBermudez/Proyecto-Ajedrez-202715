@@ -42,17 +42,18 @@ void InicializarTablero(char tab[][N][LONG_CAS]);
 void MostrarTablero(char tab[][N][LONG_CAS]);
 bool ColocarMarcas(char tab[][N][LONG_CAS], short int m, int n, char car_color);
 void ColocarPieza(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
+void NombrarPieza(short int pieza, char nomb_pieza[], char *car_pieza, bool modo_demo);
+void SeleccionarPieza(short int *pieza, bool modo_demo, bool *ciclo_mov);
 void Alfil(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
 void Torre(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
 void Caballo(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
 void Dama(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo);
 void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int *i, short int *j, bool primer_mov);
-void SeleccionarPieza(short int *pieza, bool modo_demo, bool *ciclo_mov);
-
 
 // { -------- { SUBPROGRAMAS PRINCIPALES DE LOS RETOS } ---------------------------- }
 
 void Reto1_Registro(void);
 void Reto2_MovimientosBasicos(void);
+void Reto3_AccesoJuego(void);
 
 #endif

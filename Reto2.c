@@ -223,17 +223,13 @@ void Dama(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, cha
 	MovDiagonales(tab, i, j, car_color);
 }
 
-void Rey(char tab[][N][LONG_CAS], short int i, short int j, char *car_pieza, char *car_color, bool modo_demo) {
-	if (modo_demo == true) {
-		snprintf(tab[i][j],LONG_CAS,"  %s ", car_pieza);
-	} else {
-		snprintf(tab[i][j],LONG_CAS," %s%s ", car_pieza, car_color);
-	}
+void Rey(char tab[][N][LONG_CAS], short int i, short int j, char car_pieza, char car_color, bool modo_demo) {
+	ColocarPieza(tab, i, j, car_pieza, car_color, modo_demo);
 
 	for (short int m = i - 1; m <= i + 1; m++) {
 		for (short int n = j - 1; n <= j + 1; n++) {
-			if ((m != i || n != j) && (m >= 1 && m <= 8) && (n >= 1 && n <= 8)) {
-				ColocarMarcas(tab, m, n, *car_color);
+			if ((m != i || n != j) && (m >= 0 && m < N) && (n >= 0 && n < N)) {
+				ColocarMarcas(tab, m, n, car_color);
 			}
 		}
 	}
@@ -247,35 +243,44 @@ void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int *i, short int *j, b
 		(*j)--;
 
 		if (primer_mov == false && strcmp(tab[*i][*j], "  X ") != 0 && strcmp(tab[*i][*j], "(PB)") != 0 && strcmp(tab[*i][*j], "(PN)") != 0) {
-			printf("\n[ERROR]: Posición colocada no posible.\n\n");
+			printf("\n[ERROR]: Posición colocada no posible.\n");
 		}
 	} while (primer_mov == false && strcmp(tab[*i][*j], "  X ") != 0 && strcmp(tab[*i][*j], "(PB)") != 0 && strcmp(tab[*i][*j], "(PN)") != 0);
 }
 
 void NombrarPieza(short int pieza, char nomb_pieza[], char *car_pieza, bool modo_demo) {
-	if(pieza == 6 && modo_demo == true) {
-		strcpy(nomb_pieza, "Peon");
-		*car_pieza = 'P';
-	} else {
+	switch (pieza) {
+		case 1:
+			strcpy(nomb_pieza, "Torre");
+			*car_pieza = 'T';
+			break;
+
+		case 2:
+			strcpy(nomb_pieza, "Alfil");
+			*car_pieza = 'A';
+			break;
+
+		case 3:
+			strcpy(nomb_pieza, "Caballo");
+			*car_pieza = 'C';
+			break;
+
+		case 4:
+			strcpy(nomb_pieza, "Dama");
+			*car_pieza = 'D';
+			break;
+	}
+
+	if(modo_demo == true) {
 		switch (pieza) {
-			case 1:
-				strcpy(nomb_pieza, "Torre");
-				*car_pieza = 'T';
+			case 5:
+				strcpy(nomb_pieza, "Rey");
+				*car_pieza = 'R';
 				break;
 
-			case 2:
-				strcpy(nomb_pieza, "Alfil");
-				*car_pieza = 'A';
-				break;
-
-			case 3:
-				strcpy(nomb_pieza, "Caballo");
-				*car_pieza = 'C';
-				break;
-
-			case 4:
-				strcpy(nomb_pieza, "Dama");
-				*car_pieza = 'D';
+			case 6:
+				strcpy(nomb_pieza, "Peon");
+				*car_pieza = 'P';
 				break;
 		}
 	}
@@ -284,24 +289,32 @@ void NombrarPieza(short int pieza, char nomb_pieza[], char *car_pieza, bool modo
 void LlamarPieza(char tab[][N][LONG_CAS], short int pieza, int i, int j, char nomb_pieza[], char *car_pieza, char *car_color, bool modo_demo, bool *ini_arriba, bool *ini_abajo, bool primer_mov) {
 	NombrarPieza(pieza, nomb_pieza, car_pieza, modo_demo);
 
-	if (pieza == 6 && modo_demo) {
-		Peon(tab, i, j, *car_pieza, *car_color, modo_demo, ini_arriba, ini_abajo, primer_mov);
-	} else {
+	switch (pieza) {
+		case 1:
+			Torre(tab, i, j, *car_pieza, *car_color, modo_demo);
+			break;
+
+		case 2:
+			Alfil(tab, i, j, *car_pieza, *car_color, modo_demo);
+			break;
+
+		case 3:
+			Caballo(tab, i, j, *car_pieza, *car_color, modo_demo);
+			break;
+
+		case 4:
+			Dama(tab, i, j, *car_pieza, *car_color, modo_demo);
+			break;
+	}
+
+	if (modo_demo == true) {
 		switch (pieza) {
-			case 1:
-				Torre(tab, i, j, *car_pieza, *car_color, modo_demo);
+			case 5:
+				Rey(tab, i, j, *car_pieza, *car_color, modo_demo);
 				break;
 
-			case 2:
-				Alfil(tab, i, j, *car_pieza, *car_color, modo_demo);
-				break;
-
-			case 3:
-				Caballo(tab, i, j, *car_pieza, *car_color, modo_demo);
-				break;
-
-			case 4:
-				Dama(tab, i, j, *car_pieza, *car_color, modo_demo);
+			case 6:
+				Peon(tab, i, j, *car_pieza, *car_color, modo_demo, ini_arriba, ini_abajo, primer_mov);
 				break;
 		}
 	}
@@ -313,9 +326,9 @@ void SeleccionarPieza(short int *pieza, bool modo_demo, bool *ciclo_mov) {
 	printf("2) Alfil.\n");
 	printf("3) Caballo.\n");
 	printf("4) Dama.\n");
-	printf("5) Rey.\n");
 
 	if (modo_demo == true) {
+		printf("5) Rey.\n");
 		printf("6) Peón.\n");
 		printf("0) Salir.\n\n");
 
@@ -326,7 +339,7 @@ void SeleccionarPieza(short int *pieza, bool modo_demo, bool *ciclo_mov) {
 			printf("\n");
 		}
 	} else {
-		*pieza = LeerRango("Escoja la pieza que desee probar [Ingresando su numero correspondiente.]: ", 1, 5, "[ERROR]: Opción invalida");
+		*pieza = LeerRango("Escoja la pieza que desee probar [Ingresando su numero correspondiente.]: ", 1, 4, "[ERROR]: Opción invalida");
 	}
 }
 

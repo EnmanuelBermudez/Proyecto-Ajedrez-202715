@@ -17,13 +17,13 @@ static void MostrarDatosJugador(short int num_jug, char ced[], char nomb_jug[], 
 static void GeneradorPosPeon(char tab[][N][LONG_CAS], char cad_peon[]);
 static void PosRandomPeones(char tab[][N][LONG_CAS]);
 static void LimpiarMovimiento(char tab[][N][LONG_CAS]);
-static void Movimiento(char tab[][N][LONG_CAS], int nropartida, char ced_jug[], char nomb_jug[], int pieza, short int *fila, short int *col, bool modo_demo, char nomb_pieza[], char *car_pieza, char car_color, short int *puntos);
-static void IniciarJugs(char tab[][N][LONG_CAS], char nomb_jug[], short int pieza, short int *fila, short int *col, char nomb_pieza[], char *car_pieza, char *car_color, bool primer_mov);
-static void Jugada(int nropartida, char tab[][N][LONG_CAS], char ced_jug1[], char nomb_jug1[], char ced_jug2[], char nomb_jug2[], int pieza1, int pieza2, char nomb_color1[], char car_color1, char nomb_color2[], char car_color2);
+static void Movimiento(char tab[][N][LONG_CAS], int nropartida, char ced_jug[], char nomb_jug[], int pieza, short int *fila, short int *col, bool modo_demo, char nomb_pieza[], char *car_pieza, char car_color, short int *puntos, bool primer_mov);
+static void IniciarJugs(char tab[][N][LONG_CAS], char nomb_jug[], short int pieza, short int *fila, short int *col, char nomb_pieza[], char *car_pieza, char *car_color, bool modo_demo, bool primer_mov);
+static void Jugada(int nropartida, char tab[][N][LONG_CAS], char ced_jug1[], char nomb_jug1[], char ced_jug2[], char nomb_jug2[], int pieza1, int pieza2, char nomb_color1[], char car_color1, char nomb_color2[], char car_color2, bool modo_demo);
 void Reto3_AccesoJuego(void);
 
 static int CargarJugadoresArchivo(char cedulas[][10], char nombres[][51], char claves[][101]) {
-	int cant;
+	int cant = 0;
 	Jugador reg_jug;
 
 	FILE *f = fopen(RUTA_JUGADORES, "rb");
@@ -33,13 +33,13 @@ static int CargarJugadoresArchivo(char cedulas[][10], char nombres[][51], char c
 		return 1;
 	} else {
 		while (fread(&reg_jug, sizeof(Jugador), 1, f) == 1 && cant < MAX_JUGS) {
-			cant++;
 			strcpy(cedulas[cant], reg_jug.cedula);
 			strcpy(nombres[cant], reg_jug.nombre);
 			strcpy(claves[cant], reg_jug.clave);
+			cant++;
 
-			if (cant < MAX_JUGS) {
-				printf("[AVISO]: Se alcanzo la capacidad máxima de jugadores cargados.");
+			if (cant == MAX_JUGS) {
+				printf("[AVISO]: Se alcanzo la capacidad máxima de jugadores cargados.\n");
 			}
 		}
 
@@ -98,7 +98,7 @@ static void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_pieza
 static int BuscarJugador(char cedulas[][10], int cant, char ced_busc[]) {
 	int pos = -1, i = 0;
 
-	while (i < cant && pos == 0) {
+	while (i < cant && pos == -1) {
 		if (strcmp(cedulas[i], ced_busc) == 0) {
 			pos = i;
 		}
@@ -123,6 +123,7 @@ static int Acceso(char cedulas[][10], char claves[][101], int cant, int num_jug,
 		printf("Ingrese su clave de seguridad: ");
 		fgets(clave_usr, sizeof(clave_usr), stdin);
 		clave_usr[strcspn(clave_usr, "\n")] = '\0';
+
 		pos_reg = BuscarJugador(cedulas, cant, ced_usr);
 
 		if (pos_reg == -1 || strcmp(claves[pos_reg], clave_usr) != 0) {
@@ -210,10 +211,10 @@ static void LimpiarMovimiento(char tab[][N][LONG_CAS]) {
 
 static void Movimiento (char tab[][N][LONG_CAS], int nropartida, char ced_jug[], char nomb_jug[], int pieza, short int *fila, short int *col, bool modo_demo, char nomb_pieza[], char *car_pieza, char car_color, short int *puntos, bool primer_mov) {
 	short int fila_aux = *fila, col_aux = *col, alcanzo_peon = 0;
-	const bool ini_arriba = false, ini_abajo = false;
+	bool ini_arriba = false, ini_abajo = false;
 
 	LimpiarMovimiento(tab);
-	LlamarPieza(tab, pieza, *fila, *col, modo_demo, nomb_pieza, car_pieza, car_color, primer_mov);
+	LlamarPieza(tab, pieza, *fila, *col, nomb_pieza, car_pieza, &car_color, modo_demo, &ini_arriba, &ini_abajo, primer_mov);
 	printf("\n[=====] [ Turno de %s. ] [=====]\n", nomb_jug);
 	MostrarTablero(tab);
 	ComprobarCoordenadas(tab, fila, col, false);
@@ -226,29 +227,29 @@ static void Movimiento (char tab[][N][LONG_CAS], int nropartida, char ced_jug[],
 
 	LimpiarMovimiento(tab);
 	strcpy(tab[fila_aux][col_aux], " __ ");
-	LlamarPieza(tab, pieza, *fila, *col, modo_demo, nomb_pieza, car_pieza, car_color);
+	LlamarPieza(tab, pieza, *fila, *col, nomb_pieza, car_pieza, &car_color, modo_demo, &ini_arriba, &ini_abajo, primer_mov);
 	LimpiarMovimiento(tab);
 	MostrarTablero(tab);
 
 	GuardarJugadaArchivo(nropartida, ced_jug, nomb_pieza, *fila, *col, alcanzo_peon, *puntos);
 }
 
-static void IniciarJugs(char tab[][N][LONG_CAS], char nomb_jug[], short int pieza, short int *fila, short int *col, char nomb_pieza[], char *car_pieza, char *car_color, bool primer_mov) {
+static void IniciarJugs(char tab[][N][LONG_CAS], char nomb_jug[], short int pieza, short int *fila, short int *col, char nomb_pieza[], char *car_pieza, char *car_color, bool modo_demo, bool primer_mov) {
 	printf("\n[ %s, donde desea iniciar? ]\n", nomb_jug);
 	MostrarTablero(tab);
 	ComprobarCoordenadas(tab, fila, col, primer_mov);
-	NombrarPieza(pieza, nomb_pieza, car_pieza);
+	NombrarPieza(pieza, nomb_pieza, car_pieza, modo_demo);
 	snprintf(tab[*fila][*col], sizeof(tab[*fila][*col]), " %c%c ", *car_pieza, *car_color);
 }
 
-static void Jugada(int nropartida, char tab[][N][LONG_CAS], char ced_jug1[], char nomb_jug1[], char ced_jug2[], char nomb_jug2[], int pieza1, int pieza2, char nomb_color1[], char car_color1, char nomb_color2[], char car_color2) {
+static void Jugada(int nropartida, char tab[][N][LONG_CAS], char ced_jug1[], char nomb_jug1[], char ced_jug2[], char nomb_jug2[], int pieza1, int pieza2, char nomb_color1[], char car_color1, char nomb_color2[], char car_color2, bool modo_demo) {
 	char nomb_pieza1[8], car_pieza1, nomb_pieza2[8], car_pieza2;
 	short int fila1, col1, fila2, col2, puntos1 = 0, puntos2 = 0;
-	bool modo_demo = false, primer_mov = true, ciclo_juego = true;
+	bool primer_mov = true, ciclo_juego = true;
 
 	InicializarTablero(tab);
-	IniciarJugs(tab, nomb_jug1, pieza1, &fila1, &col1, nomb_pieza1, &car_pieza1, &car_color1, primer_mov);
-	IniciarJugs(tab, nomb_jug2, pieza2, &fila2, &col2, nomb_pieza2, &car_pieza2, &car_color2, primer_mov);
+	IniciarJugs(tab, nomb_jug1, pieza1, &fila1, &col1, nomb_pieza1, &car_pieza1, &car_color1, modo_demo, primer_mov);
+	IniciarJugs(tab, nomb_jug2, pieza2, &fila2, &col2, nomb_pieza2, &car_pieza2, &car_color2, modo_demo, primer_mov);
 	PosRandomPeones(tab);
 	MostrarTablero(tab);
 	printf("[-[------[ E M P E Z A M O S ]------]\n\n");
@@ -263,7 +264,7 @@ static void Jugada(int nropartida, char tab[][N][LONG_CAS], char ced_jug1[], cha
 
 		if (puntos1 == 5) {
 			ciclo_juego = false;
-			printf("+ [ ¡ GANADOR: %s ! ] +\n", nomb_jug1);
+			printf("+ [ ¡ GANADOR: %s ! ] +\n\n", nomb_jug1);
 		} else {
 			MostrarDatosJugador(1, ced_jug1, nomb_jug1, nomb_color1, nomb_pieza1, puntos1);
 			printf("\n");
@@ -272,7 +273,7 @@ static void Jugada(int nropartida, char tab[][N][LONG_CAS], char ced_jug1[], cha
 
 			if (puntos2 == 5) {
 				ciclo_juego = false;
-				printf("+ [ ¡ GANADOR: %s ! ] +\n", nomb_jug2);
+				printf("+ [ ¡ GANADOR: %s ! ] +\n\n", nomb_jug2);
 			}
 		}
 	}
@@ -282,6 +283,7 @@ void Reto3_AccesoJuego(void) {
 	char tab[N][N][LONG_CAS], nomb_color1[7], car_color1, nomb_color2[7], car_color2, cedulas[MAX_JUGS][10], nombres[MAX_JUGS][51], claves[MAX_JUGS][101];
 	int cant, ultimo_mov, nropartida;
 	short int pos_jug_1, pos_jug_2, pieza1, pieza2;
+	bool ciclo_mov = true;
 
 	FILE *f = fopen(RUTA_JUGADAS, "ab");
 
@@ -293,33 +295,33 @@ void Reto3_AccesoJuego(void) {
 		ultimo_mov = CargarUltimaPartidaArchivo();
 
 		if (cant < 2) {
-			printf("[ERROR]: Se requieren al menos 2 jugadores registrados en Jugadores.bin para jugar.\n\n");
+			printf("[ERROR]: Se requieren al menos 2 jugadores registrados en \"%s\" para jugar.\n\n", RUTA_JUGADORES);
 		} else {
 			printf("[===] [ ACCESO AL JUEGO ] [===]\n");
 			pos_jug_1 = Acceso(cedulas, claves, cant, 1, -1);
 
-			if (pos_jug_1 == -1) { // Cambiar a == en al unificar los retos.
+			if (pos_jug_1 == -1) {
 				printf("\n[ ACCESO DENEGADO ]: Se agotaron los intentos del Jugador 1.\n\n");
 			} else {
-				printf("[ - Bienvenido %s. - ]\n\n", nombres[pos_jug_1]);
+				printf("\n[ - Bienvenido %s. - ]\n\n", nombres[pos_jug_1]);
 				pos_jug_2 = Acceso(cedulas, claves, cant, 2, pos_jug_1);
 
-				if (pos_jug_2 == -1) { // Cambiar a == en al unificar los retos.
+				if (pos_jug_2 == -1) {
 					printf("\n[ ACCESO DENEGADO ]: Se agotaron los intentos del jugador 2.\n\n");
 				} else {
-					printf("[ - Bienvenido %s. - ]\n\n", nombres[pos_jug_2]);
+					printf("\n[ - Bienvenido %s. - ]\n\n", nombres[pos_jug_2]);
 					nropartida = ultimo_mov++;
 					printf("\nNumero de partida generado: %i\n\n", nropartida);
 
 					ElegirColor(nombres[pos_jug_1], nombres[pos_jug_2], nomb_color1, &car_color1, nomb_color2, &car_color2);
 
-					printf("\n[=====] [ %s ] [=====]\n\n", nombres[pos_jug_1]);
-					SeleccionarPieza(&pieza1);
+					printf("\n[=====] [ %s ] [=====]\n", nombres[pos_jug_1]);
+					SeleccionarPieza(&pieza1, false, &ciclo_mov);
 
-					printf("\n[=====] [ %s ] [=====]\n\n", nombres[pos_jug_2]);
-					SeleccionarPieza(&pieza2);
+					printf("\n[=====] [ %s ] [=====]\n", nombres[pos_jug_2]);
+					SeleccionarPieza(&pieza2, false, &ciclo_mov);
 
-					Jugada(nropartida, tab, cedulas[pos_jug_1], nombres[pos_jug_1], cedulas[pos_jug_2], nombres[pos_jug_2], pieza1, pieza2, nomb_color1, car_color1, nomb_color2, car_color2);
+					Jugada(nropartida, tab, cedulas[pos_jug_1], nombres[pos_jug_1], cedulas[pos_jug_2], nombres[pos_jug_2], pieza1, pieza2, nomb_color1, car_color1, nomb_color2, car_color2, false);
 				}
 			}
 		}

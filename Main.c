@@ -25,11 +25,11 @@ int main() {
 				Reto2_MovimientosBasicos();
 				break;
 
-/*			case 3:
+			case 3:
 				Reto3_AccesoJuego();
 				break;
 
-			case 4:
+/*			case 4:
 				Reto4_ConsultasYReportes();
 				break;
 
