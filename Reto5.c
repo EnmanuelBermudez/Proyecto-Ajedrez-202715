@@ -1,4 +1,3 @@
-#define CANT_LEMAS       17
 // ODS: Usado por Reto 1, 4 y 5 por ahora. Llevar a Header y hacer cambios correspondientes
 typedef struct {
     int numero;
