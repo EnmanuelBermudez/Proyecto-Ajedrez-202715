@@ -60,5 +60,7 @@ void ComprobarCoordenadas(char tab[][N][LONG_CAS], short int *i, short int *j, b
 void Reto1_Registro(void);
 void Reto2_MovimientosBasicos(void);
 void Reto3_AccesoJuego(void);
+void Reto4_ConsultasYReportes(void);
+void Reto5_ConoceLosODS(void);
 
 #endif
