@@ -1,4 +1,4 @@
-// Incluir Header.h y revisar por cambios necesarios
+#include Header.h
 
 typedef struct {
     char cedula[9];
