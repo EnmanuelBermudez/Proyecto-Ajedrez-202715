@@ -1,8 +1,3 @@
-#include <stdio.h>
-#include <stdbool.h>
-#include <string.h>
-#include <time.h>
-#include <stdlib.h>
 #include "Header.h"
 
 #define MAX_JUGS 1000
