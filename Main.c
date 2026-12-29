@@ -28,7 +28,7 @@ int main() {
 				Reto3_AccesoJuego();
 				break;
 
-/*			case 4:
+			case 4:
 				Reto4_ConsultasYReportes();
 				break;
 
@@ -36,7 +36,7 @@ int main() {
 				Reto5_ConoceLosODS();
 				break;
 
-*/
+
 			case 0:
 				printf(" -> Saliendo del programa...\n");
 				break;
