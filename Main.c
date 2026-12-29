@@ -1,6 +1,6 @@
 #include "Header.h"
 
-int main() {
+int main(void) {
 	short int op;
 
 	do {
