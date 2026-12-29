@@ -6,8 +6,13 @@
 #define N 8
 #define LONG_CAS 5
 #define MAX_JUGADORES 1000
+
 #include <stdio.h>
 #include <stdbool.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+#include <time.h>
 
 typedef struct {
 	char cedula[10];
