@@ -1,7 +1,5 @@
 #include "Header.h"
 
-#define MAX_JUGS 1000
-
 static int CargarJugadoresArchivo(char cedulas[][10], char nombres[][51], char claves[][101]);
 static int CargarUltimaPartidaArchivo(void);
 static void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_pieza[], short int fila, short int col, short int alcanzo_peon, short int acumulado_peones);
