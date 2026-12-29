@@ -1,7 +1,3 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stdbool.h>
 #include "Header.h"
 
 static void DemostracionPiezas(char tab[N][N][LONG_CAS]);
