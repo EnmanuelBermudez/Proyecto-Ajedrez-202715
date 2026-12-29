@@ -1,5 +1,5 @@
 #define CANT_LEMAS       17
-// ODS: Usado por Reto 1 y Reto 5
+// ODS: Usado por Reto 1, 4 y 5 por ahora. Llevar a Header y hacer cambios correspondientes
 typedef struct {
     int numero;
     const char *titulo;
@@ -27,7 +27,7 @@ const OdsInfo ODS_CATALOGO[CANT_LEMAS] = {
     {16, "ODS 16: Paz, justicia e instituciones solidas",  "Sociedades pacificas, inclusivas e instituciones eficaces",     "Refleja el juego limpio, el respeto a las normas y la convivencia."},
     {17, "ODS 17: Alianzas para lograr los objetivos",     "Fortalecer los medios y revitalizar las alianzas globales",     "Resalta el trabajo en equipo y la cooperacion para avanzar."}
 };
-
+// Hasta acá llevar a Header
 static void mostrarDetalleOds(const OdsInfo *ods) {
     printf("\n--------------------------------------------------------------------\n");
     printf("%s\n", ods->titulo);
