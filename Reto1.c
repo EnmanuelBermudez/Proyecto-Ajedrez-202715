@@ -1,12 +1,7 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <ctype.h>
 #include "Header.h"
 
 #define RUTA_ESTADOS "Estados.bin"
 #define CANT_ESTADOS 25
-#define CANT_LEMAS   17
 
 typedef struct {
 	char siglas[4];
