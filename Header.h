@@ -5,7 +5,7 @@
 #define RUTA_JUGADAS "Jugadas.bin"
 #define N 8
 #define LONG_CAS 5
-
+#define MAX_JUGADORES 1000
 #include <stdio.h>
 #include <stdbool.h>
 
