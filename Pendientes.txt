@@ -1,0 +1,12 @@
+* Integración de ODS:
+ - Reto 2: Mostrar una barra de estado con el lema ODS del jugador en la cabecera del tablero mientras se visualizan los movimientos básicos de las piezas. 
+ - Reto 3: Rotación de un mensaje tipo sponsor alusivo a los ODS en cada turno durante el desarrollo de la partida.
+ - Adaptar estructura y arreglo ODS a Header.h, realizar adaptaciones necesarias en Reto 1 y 4.
+
+* Integración de Interfaz:
+ - Enmanuel, Androvz | Instalar raylib y descargar raygui.
+ - Eddie | Descargar o diseñar assets: imágenes, música, SFX. 
+ - Enmanuel | Reto 1
+ - Sarita | Reto 2
+ - Androvz | Reto 3
+ - Reto 4, 5, Menú
