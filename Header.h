@@ -6,6 +6,7 @@
 #define N 8
 #define LONG_CAS 5
 #define MAX_JUGS 1000
+#define CANT_LEMAS 17
 
 #include <stdio.h>
 #include <stdbool.h>
