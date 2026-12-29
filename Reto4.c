@@ -172,7 +172,7 @@ static void generarReportes(const JugadorConsulta base[], int n) {
     free(copia);
 }
 void Reto4_ConsultasYReportes() {
-    JugadorConsulta *jugadores = malloc(MAX_JUGADORES * sizeof(JugadorConsulta));
+    JugadorConsulta *jugadores = malloc(MAX_JUGS * sizeof(JugadorConsulta));
     if (!jugadores) {
         printf("[ERROR]: Sin memoria suficiente.\n");
         return;
