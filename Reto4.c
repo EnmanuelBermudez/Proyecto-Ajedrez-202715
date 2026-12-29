@@ -177,7 +177,7 @@ void Reto4_ConsultasYReportes() {
         printf("[ERROR]: Sin memoria suficiente.\n");
         return;
     }
-    int total = cargarJugadores(jugadores, MAX_JUGADORES);
+    int total = cargarJugadores(jugadores, MAX_JUGS);
     ordenarPorCedula(jugadores, total);
     acumularPuntajes(jugadores, total);
     printf("Jugadores cargados: %d\n", total);
