@@ -1,7 +1,10 @@
 #include "Header.h"
 
+#define RUTA_TOP_GENERAL "Top10_General.txt"
+#define RUTA_TOP_ESTADO  "Top10_Estado.txt"
+
 typedef struct {
-    char cedula[9];
+    char cedula[10];
     char nombre[51];
     char fecha[11];
     char correo[81];
@@ -9,8 +12,9 @@ typedef struct {
     char lema_ods[51];
     int puntaje;
 } JugadorConsulta;
+
 // Carga jugadores desde Jugadores.bin
-static int cargarJugadores(JugadorConsulta arr[], int maxjug) {
+static int CargarJugadores(JugadorConsulta arr[], int maxjug) {
     FILE *f = fopen(RUTA_JUGADORES, "rb");
     if (!f) return 0;
 
@@ -29,8 +33,9 @@ static int cargarJugadores(JugadorConsulta arr[], int maxjug) {
     fclose(f);
     return n;
 }
+
 // Ordena por cédula (selección) para habilitar búsqueda binaria
-static void ordenarPorCedula(JugadorConsulta arr[], int n) {
+static void OrdenarPorCedula(JugadorConsulta arr[], int n) {
     for (int i = 0; i < n - 1; i++) {
         int min = i;
         for (int j = i + 1; j < n; j++) {
@@ -45,8 +50,9 @@ static void ordenarPorCedula(JugadorConsulta arr[], int n) {
         }
     }
 }
+
 // Devuelve índice >= 0 si existe, o -1 si no está
-static int busquedaBinaria(const JugadorConsulta arr[], int n, const char *ced) {
+static int BusquedaBinaria(const JugadorConsulta arr[], int n, const char *ced) {
     int izq = 0, der = n - 1;
     while (izq <= der) {
         int medio = izq + (der - izq) / 2;
@@ -57,21 +63,23 @@ static int busquedaBinaria(const JugadorConsulta arr[], int n, const char *ced) 
     }
     return -1;
 }
-// Acumula peones alcanzados (alcanzoPeon) desde Jugadas.bin en una sola pasada
-static void acumularPuntajes(JugadorConsulta arr[], int n) {
+
+// Acumula peones alcanzados (alcanzopeon) desde Jugadas.bin en una sola pasada
+static void AcumularPuntajes(JugadorConsulta arr[], int n) {
     FILE *f = fopen(RUTA_JUGADAS, "rb");
     if (!f) return;
     RegistroJugada rja;
     while (fread(&rja, sizeof(RegistroJugada), 1, f) == 1) {
-        int pos = busquedaBinaria(arr, n, rja.cedula);
+        int pos = BusquedaBinaria(arr, n, rja.cedula);
         if (pos >= 0) {
             arr[pos].puntaje += rja.alcanzopeon;
         }
     }
     fclose(f);
 }
+
 // Inserción directa descendente por puntaje
-static void ordenarTopDesc(JugadorConsulta arr[], int n) {
+static void OrdenarTopDesc(JugadorConsulta arr[], int n) {
     for (int i = 1; i < n; i++) {
         JugadorConsulta clave = arr[i];
         int j = i - 1;
@@ -82,7 +90,8 @@ static void ordenarTopDesc(JugadorConsulta arr[], int n) {
         arr[j + 1] = clave;
     }
 }
-static void consultarJugador(const JugadorConsulta arr[], int n) {
+
+static void ConsultarJugador(const JugadorConsulta arr[], int n) {
     if (n == 0) {
         printf("[AVISO]: No hay jugadores cargados en %s.\n", RUTA_JUGADORES);
         return;
@@ -93,7 +102,7 @@ static void consultarJugador(const JugadorConsulta arr[], int n) {
         if (!LeerLinea(ced, sizeof(ced))) continue;
         if (strcmp(ced, "0") == 0) break;
 
-        int pos = busquedaBinaria(arr, n, ced);
+        int pos = BusquedaBinaria(arr, n, ced);
         if (pos < 0) {
             printf("No existe jugador con cedula %s.\n", ced);
         } else {
@@ -105,13 +114,14 @@ static void consultarJugador(const JugadorConsulta arr[], int n) {
         }
     }
 }
-static void emitirReporte(const char *ruta, const char *tituloEstado,
+
+static void EmitirReporte(const char *ruta, const char *tituloEstado,
                           JugadorConsulta candidatos[], int totalCand) {
-    ordenarTopDesc(candidatos, totalCand);
+    OrdenarTopDesc(candidatos, totalCand);
     int limite = (totalCand < 10) ? totalCand : 10;
 
     char fecha[16], hora[16];
-    obtenerFechaHora(fecha, sizeof(fecha), hora, sizeof(hora));
+    ObtenerFechaHora(fecha, sizeof(fecha), hora, sizeof(hora));
 
     FILE *out = fopen(ruta, "w");
     for (int destino = 0; destino < 2; destino++) {
@@ -137,7 +147,8 @@ static void emitirReporte(const char *ruta, const char *tituloEstado,
         printf("\n[ERROR]: No se pudo crear %s.\n", ruta);
     }
 }
-static void generarReportes(const JugadorConsulta base[], int n) {
+
+static void GenerarReportes(const JugadorConsulta base[], int n) {
     if (n == 0) {
         printf("[AVISO]: No hay jugadores cargados.\n");
         return;
@@ -145,10 +156,13 @@ static void generarReportes(const JugadorConsulta base[], int n) {
     printf("\n[1] TOP 10 general\n[2] TOP 10 por estado\n");
     int tipo = LeerRango("Tipo de reporte: ", 1, 2, "[ERROR]: Opcion invalida.");
     JugadorConsulta *copia = malloc((size_t)n * sizeof(JugadorConsulta));
-    if (!copia) return;
+    if (!copia) {
+        printf("[ERROR]: Sin memoria suficiente.\n");
+        return;
+    }
     memcpy(copia, base, (size_t)n * sizeof(JugadorConsulta));
     if (tipo == 1) {
-        emitirReporte(RUTA_TOP_GENERAL, "TODOS", copia, n);
+        EmitirReporte(RUTA_TOP_GENERAL, "TODOS", copia, n);
     } else {
         char estado[8];
         printf("Siglas del estado (ej. ZUL, CAR, FAL): ");
@@ -166,28 +180,29 @@ static void generarReportes(const JugadorConsulta base[], int n) {
         if (cant == 0) {
             printf("[ERROR]: No hay jugadores del estado %s.\n", estado);
         } else {
-            emitirReporte(RUTA_TOP_ESTADO, estado, copia, cant);
+            EmitirReporte(RUTA_TOP_ESTADO, estado, copia, cant);
         }
     }
     free(copia);
 }
+
 void Reto4_ConsultasYReportes(void) {
     JugadorConsulta *jugadores = malloc(MAX_JUGS * sizeof(JugadorConsulta));
     if (!jugadores) {
         printf("[ERROR]: Sin memoria suficiente.\n");
         return;
     }
-    int total = cargarJugadores(jugadores, MAX_JUGS);
-    ordenarPorCedula(jugadores, total);
-    acumularPuntajes(jugadores, total);
+    int total = CargarJugadores(jugadores, MAX_JUGS);
+    OrdenarPorCedula(jugadores, total);
+    AcumularPuntajes(jugadores, total);
     printf("Jugadores cargados: %d\n", total);
     int op;
     do {
         printf("\n---------------- Consultas y TOP 10 ----------------\n");
         printf("[1] Consultar un jugador\n[2] Generar reporte TOP 10\n[0] Salir\n");
         op = LeerRango("Elija una opcion (0-2): ", 0, 2, "[ERROR]: Opcion invalida");
-        if (op == 1) consultarJugador(jugadores, total);
-        else if (op == 2) generarReportes(jugadores, total);
+        if (op == 1) ConsultarJugador(jugadores, total);
+        else if (op == 2) GenerarReportes(jugadores, total);
     } while (op != 0);
     free(jugadores);
 }
