@@ -1,4 +1,4 @@
-#include Header.h
+#include "Header.h"
 
 typedef struct {
     char cedula[9];
@@ -65,7 +65,7 @@ static void acumularPuntajes(JugadorConsulta arr[], int n) {
     while (fread(&rja, sizeof(RegistroJugada), 1, f) == 1) {
         int pos = busquedaBinaria(arr, n, rja.cedula);
         if (pos >= 0) {
-            arr[pos].puntaje += rja.alcanzoPeon;
+            arr[pos].puntaje += rja.alcanzopeon;
         }
     }
     fclose(f);
@@ -90,7 +90,7 @@ static void consultarJugador(const JugadorConsulta arr[], int n) {
     char ced[32];
     for (;;) {
         printf("\nCedula a buscar (0 para volver): ");
-        if (!leerLinea(ced, sizeof(ced))) continue;
+        if (!LeerLinea(ced, sizeof(ced))) continue;
         if (strcmp(ced, "0") == 0) break;
 
         int pos = busquedaBinaria(arr, n, ced);
@@ -143,7 +143,7 @@ static void generarReportes(const JugadorConsulta base[], int n) {
         return;
     }
     printf("\n[1] TOP 10 general\n[2] TOP 10 por estado\n");
-    int tipo = leerEnteroRango("Tipo de reporte: ", 1, 2, "[ERROR]: Opcion invalida.");
+    int tipo = LeerRango("Tipo de reporte: ", 1, 2, "[ERROR]: Opcion invalida.");
     JugadorConsulta *copia = malloc((size_t)n * sizeof(JugadorConsulta));
     if (!copia) return;
     memcpy(copia, base, (size_t)n * sizeof(JugadorConsulta));
@@ -152,11 +152,11 @@ static void generarReportes(const JugadorConsulta base[], int n) {
     } else {
         char estado[8];
         printf("Siglas del estado (ej. ZUL, CAR, FAL): ");
-        if (!leerLinea(estado, sizeof(estado))) {
+        if (!LeerLinea(estado, sizeof(estado))) {
             free(copia);
             return;
         }
-        aMayusculas(estado);
+        AMayusculas(estado);
         int cant = 0;
         for (int i = 0; i < n; i++) {
             if (strcmp(copia[i].siglas_est, estado) == 0) {
@@ -171,7 +171,7 @@ static void generarReportes(const JugadorConsulta base[], int n) {
     }
     free(copia);
 }
-void Reto4_ConsultasYReportes() {
+void Reto4_ConsultasYReportes(void) {
     JugadorConsulta *jugadores = malloc(MAX_JUGS * sizeof(JugadorConsulta));
     if (!jugadores) {
         printf("[ERROR]: Sin memoria suficiente.\n");
@@ -185,7 +185,7 @@ void Reto4_ConsultasYReportes() {
     do {
         printf("\n---------------- Consultas y TOP 10 ----------------\n");
         printf("[1] Consultar un jugador\n[2] Generar reporte TOP 10\n[0] Salir\n");
-        op = leerEnteroRango("Elija una opcion (0-2): ", 0, 2, "[ERROR]: Opcion invalida");
+        op = LeerRango("Elija una opcion (0-2): ", 0, 2, "[ERROR]: Opcion invalida");
         if (op == 1) consultarJugador(jugadores, total);
         else if (op == 2) generarReportes(jugadores, total);
     } while (op != 0);
