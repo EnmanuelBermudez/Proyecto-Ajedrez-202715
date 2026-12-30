@@ -210,7 +210,7 @@ void Reto1_Registro(void) {
 		do {
 			printf("\n[------] [ REGISTRO DE JUGADOR ] [------]\n");
 			printf("\nIngrese su cedula: ");
-			ok = LeerLinea(buf, sizeof(buf)) && strlen(buf) >= 1 && strlen(buf) <= 8;
+			ok = LeerLinea(buf, sizeof(buf)) && strlen(buf) >= 7 && strlen(buf) <= 8;
 			for (i = 0; ok && buf[i]; i++) {
 				if (!isdigit((unsigned char)buf[i])) ok = 0;
 			}
