@@ -62,20 +62,7 @@ static int CargarUltimaPartidaArchivo(void) {
 }
 
 static void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_pieza[], short int fila, short int col, short int alcanzo_peon, short int acumulado_peones) {
-	char fecha[11], hora[6];
 	RegistroJugada reg_jugada;
-
-	time_t tiempo = time(NULL);
-	struct tm *t = localtime(&tiempo);
-
-	reg_jugada.nropartida = nropartida;
-	strcpy(reg_jugada.cedula, ced_jug);
-	strftime(reg_jugada.fecha, sizeof(reg_jugada.fecha), "%d-%m-%Y", t);
-	strftime(reg_jugada.hora, sizeof(reg_jugada.hora), "%H:%M", t);
-	strcpy(reg_jugada.pieza, nomb_pieza);
-	snprintf(reg_jugada.destino, sizeof(reg_jugada.destino), "(%i,%i)", fila, col);
-	reg_jugada.alcanzopeon = alcanzo_peon;
-	reg_jugada.acumuladopeones = acumulado_peones;
 
 	FILE *f = fopen(RUTA_JUGADAS, "ab");
 
@@ -83,6 +70,14 @@ static void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_pieza
 		printf("[ERROR]: No se pudo abrir \"%s\".\n\n", RUTA_JUGADAS);
 		return;
 	} else {
+		reg_jugada.nropartida = nropartida;
+		strcpy(reg_jugada.cedula, ced_jug);
+		ObtenerFechaHora(reg_jugada.fecha, sizeof(reg_jugada.fecha), reg_jugada.hora, sizeof(reg_jugada.hora));
+		strcpy(reg_jugada.pieza, nomb_pieza);
+		snprintf(reg_jugada.destino, sizeof(reg_jugada.destino), "(%i,%i)", fila, col);
+		reg_jugada.alcanzopeon = alcanzo_peon;
+		reg_jugada.acumuladopeones = acumulado_peones;
+		
 		fwrite(&reg_jugada, sizeof(reg_jugada), 1, f);
 		fclose(f);
 	}
@@ -303,7 +298,7 @@ void Reto3_AccesoJuego(void) {
 					printf("\n[ ACCESO DENEGADO ]: Se agotaron los intentos del jugador 2.\n\n");
 				} else {
 					printf("\n[ - Bienvenido %s. - ]\n\n", nombres[pos_jug_2]);
-					nropartida = ultimo_mov++;
+					nropartida = ++ultimo_mov;
 					printf("\nNumero de partida generado: %i\n\n", nropartida);
 
 					ElegirColor(nombres[pos_jug_1], nombres[pos_jug_2], nomb_color1, &car_color1, nomb_color2, &car_color2);
