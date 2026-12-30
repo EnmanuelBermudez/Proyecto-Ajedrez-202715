@@ -1,11 +1,4 @@
-// ODS: Usado por Reto 1, 4 y 5 por ahora. Llevar a Header y hacer cambios correspondientes
-typedef struct {
-    int numero;
-    const char *titulo;
-    const char *lema;
-    const char *enfoque;
-} OdsInfo;
-extern const OdsInfo ODS_CATALOGO[CANT_LEMAS];
+#include "Header.h"
 
 const OdsInfo ODS_CATALOGO[CANT_LEMAS] = {
     {1,  "ODS 1: Fin de la pobreza",                       "Erradicar la pobreza en todas sus formas",                      "Promueve oportunidades dignas y equidad para todas las personas."},
@@ -26,15 +19,15 @@ const OdsInfo ODS_CATALOGO[CANT_LEMAS] = {
     {16, "ODS 16: Paz, justicia e instituciones solidas",  "Sociedades pacificas, inclusivas e instituciones eficaces",     "Refleja el juego limpio, el respeto a las normas y la convivencia."},
     {17, "ODS 17: Alianzas para lograr los objetivos",     "Fortalecer los medios y revitalizar las alianzas globales",     "Resalta el trabajo en equipo y la cooperacion para avanzar."}
 };
-// Hasta acá llevar a Header
-static void mostrarDetalleOds(const OdsInfo *ods) {
+
+static void MostrarDetalleOds(const OdsInfo *ods) {
     printf("\n--------------------------------------------------------------------\n");
     printf("%s\n", ods->titulo);
     printf("Lema: %s\n", ods->lema);
     printf("Reflexion / Enfoque: %s\n", ods->enfoque);
     printf("--------------------------------------------------------------------\n");
 }
-static void mostrarResumenOds(void) {
+static void MostrarResumenOds(void) {
     printf("\n==================== LISTADO GENERAL DE LOS 17 ODS ====================\n");
     for (int i = 0; i < CANT_LEMAS; i++) {
         printf("%s -> %s\n", ODS_CATALOGO[i].titulo, ODS_CATALOGO[i].lema);
@@ -51,13 +44,13 @@ void Reto5_ConoceLosODS(void) {
         printf("[18] Ver todos los ODS en resumen\n");
         printf("[0] Volver al menu\n");
 
-        opcion = leerEnteroRango("Seleccione una opcion (0 a 18): ", 0, 18,
+        opcion = LeerRango("Seleccione una opcion (0 a 18): ", 0, 18,
                                  "[ERROR]: Opcion invalida");
 
         if (opcion >= 1 && opcion <= CANT_LEMAS) {
-            mostrarDetalleOds(&ODS_CATALOGO[opcion - 1]);
+            MostrarDetalleOds(&ODS_CATALOGO[opcion - 1]);
         } else if (opcion == CANT_LEMAS + 1) {
-            mostrarResumenOds();
+            MostrarResumenOds();
         }
     } while (opcion != 0);
 }
