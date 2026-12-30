@@ -5,7 +5,7 @@ void DrenarLinea(void) {
 	while ((c = getchar()) != '\n' && c != EOF) {}
 }
 
-short int LeerLinea(char *dest, size_t tam) {
+short int LeerLinea(char dest[], size_t tam) {
 	if (tam == 0 || !fgets(dest, (int)tam, stdin)) return 0;
 
 	size_t len = strlen(dest);
@@ -35,7 +35,7 @@ short int LeerRango(const char prompt[], short int minval, short int maxval, cha
 	return val;
 }
 
-int BuscarSubcadena(const char *cad, const char *subcad) {
+int BuscarSubcadena(const char cad[], const char subcad[]) {
 	return (strstr(cad, subcad) != NULL) ? 1 : 0;
 }
 
@@ -43,7 +43,7 @@ int EsBisiesto(int anio) {
 	return (anio % 4 == 0 && (anio % 100 != 0 || anio % 400 == 0));
 }
 
-int ValidarFecha(const char *fecha) {
+int ValidarFecha(const char fecha[]) {
 	if (strlen(fecha) != 10) return 0;
 	for (int i = 0; i < 10; i++) {
 		if ((i == 2 || i == 5) ? (fecha[i] != '-') : !isdigit((unsigned char)fecha[i])) return 0;
@@ -58,13 +58,13 @@ int ValidarFecha(const char *fecha) {
 	return dia >= 1 && dia <= dias[mes - 1];
 }
 
-void AMayusculas(char *cad) {
+void AMayusculas(char cad[]) {
     for (int i = 0; cad[i] != '\0'; i++) {
         cad[i] = (char)toupper((unsigned char)cad[i]);
     }
 }
 
-void ObtenerFechaHora(char *fecha, size_t tamF, char *hora, size_t tamH) {
+void ObtenerFechaHora(char fecha[], size_t tamF, char hora[], size_t tamH) {
     time_t ahora = time(NULL);
     struct tm *tmInfo = localtime(&ahora);
     if (tmInfo) {
