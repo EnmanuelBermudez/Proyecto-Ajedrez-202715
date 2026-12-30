@@ -14,12 +14,19 @@ int main(void) {
 		printf("\n| - - - - - - - - - - - - - - |\n\n");
 		op = LeerRango("+ Seleccione una opcion: ", 0, 5, "ERROR: Opcion invalida.");
 		printf("\n");
-		FILE *fJug = fopen(RUTA_JUGADORES, "rb");
-		if (op >= 2 && op <= 4 && !fJug) {
-    		printf("[AVISO]: Primero registre jugadores en [1].\n");
-    	continue;
+		if (op >= 2 && op <= 4) {
+    		FILE *fJug = fopen(RUTA_JUGADORES, "rb");
+    		long bytes = 0;
+    		if (fJug) {
+        		fseek(fJug, 0, SEEK_END);
+        		bytes = ftell(fJug);
+        		fclose(fJug);
+    		}
+    		if (!fJug || bytes == 0) {
+        		printf("[AVISO]: Primero registre jugadores en [1].\n");
+        	continue;
+    		}
 		}
-		if (fJug) fclose(fJug);
 		switch (op) {
 			case 1:
 				Reto1_Registro();
