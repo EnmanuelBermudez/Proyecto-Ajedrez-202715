@@ -241,7 +241,7 @@ void Reto1_Registro(void) {
 
 		do {
 			printf("Ingrese su correo electronico: ");
-			ok = LeerLinea(buf, sizeof(buf)) && strlen(buf) <= 80 && BuscarSubcadena(buf, "@");
+			ok = LeerLinea(buf, sizeof(buf)) && strlen(buf) >= 3 && strlen(buf) <= 80 && BuscarSubcadena(buf, "@");
 			if (!ok) printf("[ERROR]: Correo invalido.\n");
 		} while (!ok);
 		snprintf(reg.correo, sizeof(reg.correo), "%s", buf);
