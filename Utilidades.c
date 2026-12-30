@@ -22,8 +22,7 @@ short int LeerLinea(char *dest, size_t tam) {
 short int LeerRango(const char prompt[], short int minval, short int maxval, char errmsg[]) {
 	char buf[32], extra;
 	int val;
-	bool verif;
-	verif = False;
+	bool verif = false;
 	do {
 		printf("%s", prompt);
 		if (LeerLinea(buf, sizeof(buf)) && sscanf(buf, " %d %c", &val, &extra) == 1 && val >= minval && val <= maxval) {
@@ -40,11 +39,11 @@ int BuscarSubcadena(const char *cad, const char *subcad) {
 	return (strstr(cad, subcad) != NULL) ? 1 : 0;
 }
 
-static int EsBisiesto(int anio) {
+int EsBisiesto(int anio) {
 	return (anio % 4 == 0 && (anio % 100 != 0 || anio % 400 == 0));
 }
 
-static int ValidarFecha(const char *fecha) {
+int ValidarFecha(const char *fecha) {
 	if (strlen(fecha) != 10) return 0;
 	for (int i = 0; i < 10; i++) {
 		if ((i == 2 || i == 5) ? (fecha[i] != '-') : !isdigit((unsigned char)fecha[i])) return 0;
