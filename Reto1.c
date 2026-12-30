@@ -12,6 +12,7 @@ static int ClasificarCaracter(char c);
 static int ValidarClave(const char *clave, int i, int *terr, int *tmay, int *tmin, int *tnum, int *tesp, int *trep);
 static void RegistrarClave(char *claveOut, size_t tamout);
 static void CargarLemas(const char *lemas[CANT_LEMAS]);
+static void RegistrarLemas(char *lemaout, size_t tamout)
 static void CargarEstados(int *cant_est);
 static void RegistrarEstados(char *siglas_est, size_t tamsiglas, char *nomb_est, size_t tamnomb);
 static int CedulaExiste(const char *cedula);
@@ -99,7 +100,7 @@ static void CargarLemas(const char *lemas[CANT_LEMAS]) {
 	lemas[16] = "17) Alianzas para lograr los objetivos.";
 }
 
-static void registrarLemas(char *lemaout, size_t tamout) {
+static void RegistrarLemas(char *lemaout, size_t tamout) {
 	const char *lemas[CANT_LEMAS];
 	CargarLemas(lemas);
 
@@ -180,25 +181,6 @@ static void RegistrarEstados(char *siglas_est, size_t tamsiglas, char *nomb_est,
 	snprintf(siglas_est, tamsiglas, "%s", estados[op - 1].siglas);
 	snprintf(nomb_est, tamnomb, "%s", estados[op - 1].nombre);
 	printf("\n[----] [Estado seleccionado: %s - %s] [----]\n", siglas_est, nomb_est);
-}
-
-static int EsBisiesto(int anio) {
-	return (anio % 4 == 0 && (anio % 100 != 0 || anio % 400 == 0));
-}
-
-static int ValidarFecha(const char *fecha) {
-	if (strlen(fecha) != 10) return 0;
-	for (int i = 0; i < 10; i++) {
-		if ((i == 2 || i == 5) ? (fecha[i] != '-') : !isdigit((unsigned char)fecha[i])) return 0;
-	}
-	int dia = (fecha[0] - '0') * 10 + (fecha[1] - '0');
-	int mes = (fecha[3] - '0') * 10 + (fecha[4] - '0');
-	int anio = atoi(fecha + 6);
-	if (anio < 1910 || anio > 2027 || mes < 1 || mes > 12) return 0;
-
-	int dias[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-	if (mes == 2 && EsBisiesto(anio)) dias[1] = 29;
-	return dia >= 1 && dia <= dias[mes - 1];
 }
 
 static int CedulaExiste(const char *cedula) {
