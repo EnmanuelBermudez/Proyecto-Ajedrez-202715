@@ -52,6 +52,7 @@ void DrenarLinea(void);
 short int LeerLinea(char *dest, size_t tam);
 short int LeerRango(const char prompt[], short int minval, short int maxval, char errmsg[]);
 int BuscarSubcadena(const char *cad, const char *subcad);
+int EsBisiesto(int anio);
 int ValidarFecha(const char *fecha);
 void AMayusculas(char *cad);
 void ObtenerFechaHora(char *fecha, size_t tamF, char *hora, size_t tamH);
