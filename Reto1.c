@@ -8,56 +8,13 @@ typedef struct {
 	char nombre[26];
 } Estado;
 
-static int BuscarSubcadena(const char *cad, const char *subcad);
 static int ClasificarCaracter(char c);
 static int ValidarClave(const char *clave, int i, int *terr, int *tmay, int *tmin, int *tnum, int *tesp, int *trep);
 static void RegistrarClave(char *claveOut, size_t tamout);
 static void CargarLemas(const char *lemas[CANT_LEMAS]);
 static void CargarEstados(int *cant_est);
 static void RegistrarEstados(char *siglas_est, size_t tamsiglas, char *nomb_est, size_t tamnomb);
-static int EsBisiesto(int anio);
-static int ValidarFecha(const char *fecha);
 static int CedulaExiste(const char *cedula);
-
-void DrenarLinea(void) {
-	int c;
-	while ((c = getchar()) != '\n' && c != EOF) {}
-}
-
-short int LeerLinea(char *dest, size_t tam) {
-	if (tam == 0 || !fgets(dest, (int)tam, stdin)) return 0;
-
-	size_t len = strlen(dest);
-
-	if (len > 0 && dest[len - 1] == '\n') {
-		dest[len - 1] = '\0';
-		return 1;
-	}
-
-	DrenarLinea();
-	return 0;
-}
-
-short int LeerRango(const char prompt[], short int minval, short int maxval, char errmsg[]) {
-	char buf[32], extra;
-	int val;
-	bool verif;
-
-	do {
-		printf("%s", prompt);
-		if (LeerLinea(buf, sizeof(buf)) && sscanf(buf, " %d %c", &val, &extra) == 1 && val >= minval && val <= maxval) {
-			verif = true;
-		} else {
-			printf("\n%s, debe estar entre %d y %d.\n\n", errmsg, minval, maxval);
-		}
-	} while (verif == false);
-
-	return val;
-}
-
-static int BuscarSubcadena(const char *cad, const char *subcad) {
-	return (strstr(cad, subcad) != NULL) ? 1 : 0;
-}
 
 static int ClasificarCaracter(char c) {
 	if (c >= 'A' && c <= 'Z') return 1;
