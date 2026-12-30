@@ -23,7 +23,7 @@ static int CargarJugadoresArchivo(char cedulas[][10], char nombres[][51], char c
 
 	if (f == NULL) {
 		printf("[ERROR]: No se pudo abrir \"%s\".\n\n", RUTA_JUGADORES);
-		return 1;
+		return 0;
 	} else {
 		while (fread(&reg_jug, sizeof(Jugador), 1, f) == 1 && cant < MAX_JUGS) {
 			strcpy(cedulas[cant], reg_jug.cedula);
@@ -42,7 +42,7 @@ static int CargarJugadoresArchivo(char cedulas[][10], char nombres[][51], char c
 }
 
 static int CargarUltimaPartidaArchivo(void) {
-	int ultima;
+	int ultima = 0;
 	RegistroJugada reg_jugada;
 
 	FILE *f = fopen(RUTA_JUGADAS, "rb");
