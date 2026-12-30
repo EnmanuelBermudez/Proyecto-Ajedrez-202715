@@ -12,7 +12,7 @@ static int ClasificarCaracter(char c);
 static int ValidarClave(const char *clave, int i, int *terr, int *tmay, int *tmin, int *tnum, int *tesp, int *trep);
 static void RegistrarClave(char *claveOut, size_t tamout);
 static void CargarLemas(const char *lemas[CANT_LEMAS]);
-static void RegistrarLemas(char *lemaout, size_t tamout)
+static void RegistrarLemas(char *lemaout, size_t tamout);
 static void CargarEstados(int *cant_est);
 static void RegistrarEstados(char *siglas_est, size_t tamsiglas, char *nomb_est, size_t tamnomb);
 static int CedulaExiste(const char *cedula);
@@ -208,7 +208,7 @@ void Reto1_Registro(void) {
 
 	do {
 		do {
-			printf("\[------] [ REGISTRO DE JUGADOR ] [------]\n");
+			printf("\n[------] [ REGISTRO DE JUGADOR ] [------]\n");
 			printf("\nIngrese su cedula: ");
 			ok = LeerLinea(buf, sizeof(buf)) && strlen(buf) >= 1 && strlen(buf) <= 8;
 			for (i = 0; ok && buf[i]; i++) {
@@ -247,7 +247,7 @@ void Reto1_Registro(void) {
 		snprintf(reg.correo, sizeof(reg.correo), "%s", buf);
 
 		RegistrarEstados(reg.siglas_est, sizeof(reg.siglas_est), reg.nomb_est, sizeof(reg.nomb_est));
-		registrarLemas(reg.lema_ods, sizeof(reg.lema_ods));
+		RegistrarLemas(reg.lema_ods, sizeof(reg.lema_ods));
 
 		f = fopen(RUTA_JUGADORES, "ab");
 		if (f) {
