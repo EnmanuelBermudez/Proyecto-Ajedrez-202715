@@ -38,6 +38,14 @@ typedef struct {
 	short int acumuladopeones;
 } RegistroJugada;
 
+typedef struct {
+    int numero;
+    const char *titulo;
+    const char *lema;
+    const char *enfoque;
+} OdsInfo;
+extern const OdsInfo ODS_CATALOGO[CANT_LEMAS];
+
 // { -------- { SUBPROGRAMAS COMPARTIDOS ENTRE RETOS } ---------------------------- }
 
 void DrenarLinea(void);
