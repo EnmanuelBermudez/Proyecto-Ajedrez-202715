@@ -47,10 +47,15 @@ typedef struct {
 extern const OdsInfo ODS_CATALOGO[CANT_LEMAS];
 
 // { -------- { SUBPROGRAMAS COMPARTIDOS ENTRE RETOS } ---------------------------- }
-
+// Utilidades generales
 void DrenarLinea(void);
 short int LeerLinea(char *dest, size_t tam);
 short int LeerRango(const char prompt[], short int minval, short int maxval, char errmsg[]);
+int BuscarSubcadena(const char *cad, const char *subcad);
+int ValidarFecha(const char *fecha);
+void AMayusculas(char *cad);
+void ObtenerFechaHora(char *fecha, size_t tamF, char *hora, size_t tamH);
+// Juego y Tablero
 void LlamarPieza(char tab[][N][LONG_CAS], short int pieza, int i, int j, char nomb_pieza[], char *car_pieza, char *car_color, bool modo_demo, bool *ini_arriba, bool *ini_abajo, bool primer_mov);
 void InicializarTablero(char tab[][N][LONG_CAS]);
 void MostrarTablero(char tab[][N][LONG_CAS]);
