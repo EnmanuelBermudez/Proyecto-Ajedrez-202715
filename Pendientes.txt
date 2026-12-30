@@ -3,8 +3,9 @@
  - Reto 3: Rotación de un mensaje tipo sponsor alusivo a los ODS en cada turno durante el desarrollo de la partida.
  
 * Revisión y Corrección de Errores:
- - Header.h
- - Reto 1, 2, 3 
+ - Eddie | Header.h, Reto 1
+ - Androvz | Reto 2
+ - Enmanuel | Reto 3
  
 * Integración de Interfaz:
  - Enmanuel, Androvz | Instalar raylib y descargar raygui.
