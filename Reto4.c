@@ -91,6 +91,25 @@ static void OrdenarTopDesc(JugadorConsulta arr[], int n) {
     }
 }
 
+static void BuscarEstado(const char siglas_est[], char nomb_est[]) {
+    FILE *f = fopen(RUTA_ESTADOS, "rb");
+
+    if (f == NULL) {
+        printf("[ERROR]: No se pudo abrir \"%s\"", RUTA_ESTADOS);
+    } else {
+        Estado estados;
+        nomb_est[0] = '\0';
+
+        while (fread(&estados, sizeof(Estado), 1, f) == 1 && nomb_est[0] == '\0') {
+            if (strcmp(estados.siglas, siglas_est) == 0) {
+                strcpy(nomb_est, estados.nombre);
+            }
+        }
+
+        fclose(f);
+    }
+}
+
 static void ConsultarJugador(const JugadorConsulta arr[], int n) {
     if (n == 0) {
         printf("[AVISO]: No hay jugadores cargados en %s.\n", RUTA_JUGADORES);
@@ -106,11 +125,14 @@ static void ConsultarJugador(const JugadorConsulta arr[], int n) {
         if (pos < 0) {
             printf("No existe jugador con cedula %s.\n", ced);
         } else {
+            char nomb_est[26];
+            BuscarEstado(arr[pos].siglas_est, nomb_est);
+
             printf("---- DATOS DEL JUGADOR ----\n");
-            printf("Cedula: %s\nNombre: %s\nFecha: %s\nCorreo: %s\nEstado: %s\nLema ODS: %s\nPuntaje total: %d\n",
+            printf("Cedula: %s\nNombre: %s\nFecha: %s\nCorreo: %s\nEstado: %s (%s)\nLema: %s\nPuntaje total: %d\n",
                    arr[pos].cedula, arr[pos].nombre, arr[pos].fecha,
-                   arr[pos].correo, arr[pos].siglas_est, arr[pos].lema_ods,
-                   arr[pos].puntaje);
+                   arr[pos].correo, nomb_est, arr[pos].siglas_est,
+                   arr[pos].lema_ods, arr[pos].puntaje);
         }
     }
 }
@@ -130,10 +152,10 @@ static void EmitirReporte(const char *ruta, const char *tituloEstado,
 
         fprintf(fp, "\nFECHA: %s\nHORA: %s\n", fecha, hora);
         fprintf(fp, "TOP 10 CON MAYOR PUNTAJES EN AJEDREZ\nESTADOS: %s\n\n", tituloEstado);
-        fprintf(fp, "%-5s %-11s %-20s %-8s %-6s\n", "Nro", "Cedula", "Nombre", "Puntos", "Estado");
-        fprintf(fp, "------------------------------------------------------\n");
+        fprintf(fp, "%-5s %-11s %-35s %-8s %-6s\n", "Nro", "Cedula", "Nombre", "Puntos", "Estado");
+        fprintf(fp, "---------------------------------------------------------------------\n");
         for (int i = 0; i < limite; i++) {
-            fprintf(fp, "%-5d %-11s %-20s %-8d %-6s\n",
+            fprintf(fp, "%-5d %-11s %-35s %-8d %-6s\n",
                     i + 1, candidatos[i].cedula, candidatos[i].nombre,
                     candidatos[i].puntaje, candidatos[i].siglas_est);
         }

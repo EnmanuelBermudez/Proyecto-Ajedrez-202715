@@ -1,17 +1,8 @@
 #include "Header.h"
 
-#define RUTA_ESTADOS "Estados.bin"
-#define CANT_ESTADOS 25
-
-typedef struct {
-	char siglas[4];
-	char nombre[26];
-} Estado;
-
 static int ClasificarCaracter(char c);
 static int ValidarClave(const char *clave, int i, int *terr, int *tmay, int *tmin, int *tnum, int *tesp, int *trep);
 static void RegistrarClave(char *claveOut, size_t tamout);
-static void CargarLemas(const char *lemas[CANT_LEMAS]);
 static void RegistrarLemas(char *lemaout, size_t tamout);
 static void CargarEstados(int *cant_est);
 static void RegistrarEstados(char *siglas_est, size_t tamsiglas, char *nomb_est, size_t tamnomb);
@@ -80,34 +71,11 @@ static void RegistrarClave(char *claveOut, size_t tamout) {
 	} while (!ok);
 }
 
-static void CargarLemas(const char *lemas[CANT_LEMAS]) {
-	lemas[0]  = "1) Fin de la Pobreza.";
-	lemas[1]  = "2) Hambre cero.";
-	lemas[2]  = "3) Salud y bienestar.";
-	lemas[3]  = "4) Educacion de calidad.";
-	lemas[4]  = "5) Igualdad de genero.";
-	lemas[5]  = "6) Agua limpia y saneamiento.";
-	lemas[6]  = "7) Energia asequible y no contaminante.";
-	lemas[7]  = "8) Trabajo decente y crecimiento economico.";
-	lemas[8]  = "9) Industria, innovacion e infraestructura.";
-	lemas[9]  = "10) Reduccion de las desigualdades.";
-	lemas[10] = "11) Ciudades y comunidades sostenibles.";
-	lemas[11] = "12) Produccion y consumo responsables.";
-	lemas[12] = "13) Accion por el clima.";
-	lemas[13] = "14) Vida submarina.";
-	lemas[14] = "15) Vida de ecosistemas terrestres.";
-	lemas[15] = "16) Paz, justicia e instituciones solidas.";
-	lemas[16] = "17) Alianzas para lograr los objetivos.";
-}
-
-static void RegistrarLemas(char *lemaout, size_t tamout) {
-	const char *lemas[CANT_LEMAS];
-	CargarLemas(lemas);
-
+static void RegistrarLemas(char tituloout[], size_t tamout) {
 	printf("\n[----] [ LEMAS O.D.S. ] [----]\n");
-	for (int i = 0; i < CANT_LEMAS; i++) printf("%s\n", lemas[i]);
-	int op = LeerRango("\nEscoja un lema O.D.S. [1-17]: ", 1, CANT_LEMAS, "[ERROR]: Opcion invalida");
-	snprintf(lemaout, tamout, "%s", lemas[op - 1]);
+	for (short int i = 0; i < CANT_LEMAS; i++) printf("%s\n", ODS_CATALOGO[i].titulo);
+	short int op = LeerRango("\nEscoja un titulo O.D.S. [1-17]: ", 1, CANT_LEMAS, "[ERROR]: Opcion invalida");
+	snprintf(tituloout, tamout, "%s", ODS_CATALOGO[op - 1].titulo);
 }
 
 static void CargarEstados(int *cant_est) {
