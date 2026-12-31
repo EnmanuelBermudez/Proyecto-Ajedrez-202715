@@ -128,7 +128,7 @@ static void ConsultarJugador(const JugadorConsulta arr[], int n) {
             char nomb_est[26];
             BuscarEstado(arr[pos].siglas_est, nomb_est);
 
-            printf("---- DATOS DEL JUGADOR ----\n");
+            printf("\n---- DATOS DEL JUGADOR ----\n");
             printf("Cedula: %s\nNombre: %s\nFecha: %s\nCorreo: %s\nEstado: %s (%s)\nLema: %s\nPuntaje total: %d\n",
                    arr[pos].cedula, arr[pos].nombre, arr[pos].fecha,
                    arr[pos].correo, nomb_est, arr[pos].siglas_est,
@@ -227,4 +227,5 @@ void Reto4_ConsultasYReportes(void) {
         else if (op == 2) GenerarReportes(jugadores, total);
     } while (op != 0);
     free(jugadores);
+    printf("\n");
 }

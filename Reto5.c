@@ -42,7 +42,7 @@ void Reto5_ConoceLosODS(void) {
             printf("[%2d] %s\n", ODS_CATALOGO[i].numero, ODS_CATALOGO[i].titulo);
         }
         printf("[18] Ver todos los ODS en resumen\n");
-        printf("[0] Volver al menu\n");
+        printf("\n[0] Volver al menu\n\n");
 
         opcion = LeerRango("Seleccione una opcion (0 a 18): ", 0, 18,
                                  "[ERROR]: Opcion invalida");
@@ -53,4 +53,5 @@ void Reto5_ConoceLosODS(void) {
             MostrarResumenOds();
         }
     } while (opcion != 0);
+    printf("\n");
 }
