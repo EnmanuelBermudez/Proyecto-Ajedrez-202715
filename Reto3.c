@@ -3,6 +3,7 @@
 static int CargarJugadoresArchivo(char cedulas[][10], char nombres[][51], char claves[][101]);
 static int CargarUltimaPartidaArchivo(void);
 static void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_pieza[], short int fila, short int col, short int alcanzo_peon, short int acumulado_peones);
+static void MostrarLemaJugada(void);
 static int BuscarJugador(char cedulas[][10], int cant, char ced[]);
 static int Acceso(char cedulas[][10], char claves[][101], int cant, int num_jug, int pos_anterior);
 static void ElegirColor(char jug_1[], char jug_2[], char nomb_color1[], char *car_color1, char nomb_color2[], char *car_color2);
@@ -39,6 +40,11 @@ static int CargarJugadoresArchivo(char cedulas[][10], char nombres[][51], char c
 		fclose(f);
 		return cant;
 	}
+}
+
+static void MostrarMensajeODS(void) {
+	printf("+ { ====== {  A P O Y A  A  L O S  O D S  } ====== } +\n");
+	// printf("[%s]\n", ODS_CATALOGO[].enfoque);
 }
 
 static int CargarUltimaPartidaArchivo(void) {
@@ -205,6 +211,7 @@ static void Movimiento (char tab[][N][LONG_CAS], int nropartida, char ced_jug[],
 	LlamarPieza(tab, pieza, *fila, *col, nomb_pieza, car_pieza, &car_color, modo_demo, &ini_arriba, &ini_abajo, primer_mov);
 	printf("\n[=====] [ Turno de %s. ] [=====]\n", nomb_jug);
 	MostrarTablero(tab);
+	MostrarMensajeODS();
 	ComprobarCoordenadas(tab, fila, col, false);
 
 	if (strcmp(tab[*fila][*col], "(PB)") == 0 || strcmp(tab[*fila][*col], "(PN)") == 0) {
@@ -218,6 +225,7 @@ static void Movimiento (char tab[][N][LONG_CAS], int nropartida, char ced_jug[],
 	LlamarPieza(tab, pieza, *fila, *col, nomb_pieza, car_pieza, &car_color, modo_demo, &ini_arriba, &ini_abajo, primer_mov);
 	LimpiarMovimiento(tab);
 	MostrarTablero(tab);
+	MostrarMensajeODS();
 
 	GuardarJugadaArchivo(nropartida, ced_jug, nomb_pieza, *fila, *col, alcanzo_peon, *puntos);
 }
