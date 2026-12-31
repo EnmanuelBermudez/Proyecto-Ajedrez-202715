@@ -3,10 +3,13 @@
 
 #define RUTA_JUGADORES "Jugadores.bin"
 #define RUTA_JUGADAS "Jugadas.bin"
+#define RUTA_ESTADOS "Estados.bin"
+
 #define N 8
 #define LONG_CAS 5
 #define MAX_JUGS 1000
 #define CANT_LEMAS 17
+#define CANT_ESTADOS 25
 
 #include <stdio.h>
 #include <stdbool.h>
@@ -23,7 +26,7 @@ typedef struct {
 	char correo[81];
 	char siglas_est[4];
 	char nomb_est[26];
-	char lema_ods[51];
+	char lema_ods[48];
 } Jugador;
 
 typedef struct {
@@ -39,10 +42,15 @@ typedef struct {
 } RegistroJugada;
 
 typedef struct {
-    int numero;
-    const char *titulo;
-    const char *lema;
-    const char *enfoque;
+	char siglas[4];
+	char nombre[26];
+} Estado;
+
+typedef struct {
+    short int numero;
+    const char titulo[48];
+    const char lema[63];
+    const char enfoque[68];
 } OdsInfo;
 extern const OdsInfo ODS_CATALOGO[CANT_LEMAS];
 
