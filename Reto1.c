@@ -38,7 +38,7 @@ static void RegistrarClave(char *claveOut, size_t tamout) {
 	int len, ferr, fmay, fmin, fnum, fesp, frep, ok;
 
 	do {
-		printf("\n[----] [ REQUISITOS DE LA CLAVE] [----]\n");
+		printf("\n[---------] [ REQUISITOS DE LA CLAVE] [---------]\n");
 		printf("-> 6-10 caracteres | Max 2 iguales seguidos | Mayus, minus, digito y * . - _\n\n");
 		printf("Ingrese su clave de seguridad: ");
 
@@ -64,7 +64,7 @@ static void RegistrarClave(char *claveOut, size_t tamout) {
 
 		if (ok) {
 			snprintf(claveOut, tamout, "%s", clave);
-			printf("\n[-----] [ Clave validada con exito. ] [-----]\n\n");
+			printf("\n[-------] [ Clave validada con exito. ] [-------]\n\n");
 		} else {
 			printf("\n[ERROR]: Clave rechazada.\n");
 		}
@@ -72,9 +72,10 @@ static void RegistrarClave(char *claveOut, size_t tamout) {
 }
 
 static void RegistrarLemas(char tituloout[], size_t tamout) {
-	printf("\n[----] [ LEMAS O.D.S. ] [----]\n");
+	printf("\n[---------------] [ LEMAS ODS ] [---------------]\n\n");
 	for (short int i = 0; i < CANT_LEMAS; i++) printf("%s\n", ODS_CATALOGO[i].titulo);
-	short int op = LeerRango("\nEscoja un titulo O.D.S. [1-17]: ", 1, CANT_LEMAS, "[ERROR]: Opcion invalida");
+	printf("\n");
+	short int op = LeerRango("Escoja un titulo O.D.S. [1-17]: ", 1, CANT_LEMAS, "[ERROR]: Opcion invalida");
 	snprintf(tituloout, tamout, "%s", ODS_CATALOGO[op - 1].titulo);
 }
 
@@ -139,13 +140,14 @@ static void RegistrarEstados(char *siglas_est, size_t tamsiglas, char *nomb_est,
 	int n = (int)fread(estados, sizeof(Estado), CANT_ESTADOS, f);
 	fclose(f);
 
-	printf("\n[----------] [ ESTADOS DE VENEZUELA ] [----------]\n");
+	printf("\n[----------] [ ESTADOS DE VENEZUELA ] [----------]\n\n");
 
 	for (int i = 0; i < n; i++) {
 		printf("%2d) %-3s - %s\n", i + 1, estados[i].siglas, estados[i].nombre);
 	}
 
-	int op = LeerRango("\nSeleccione su estado: ", 1, n, "[ERROR]: Opcion invalida");
+	printf("\n");
+	int op = LeerRango("Seleccione su estado: ", 1, n, "[ERROR]: Opcion invalida");
 	snprintf(siglas_est, tamsiglas, "%s", estados[op - 1].siglas);
 	snprintf(nomb_est, tamnomb, "%s", estados[op - 1].nombre);
 	printf("\n[----] [Estado seleccionado: %s - %s] [----]\n", siglas_est, nomb_est);
@@ -175,15 +177,15 @@ void Reto1_Registro(void) {
 	if (f) fclose(f);
 
 	do {
+		printf("\n[------] [ REGISTRO DE JUGADOR ] [------]\n");
 		do {
-			printf("\n[------] [ REGISTRO DE JUGADOR ] [------]\n");
 			printf("\nIngrese su cedula: ");
 			ok = LeerLinea(buf, sizeof(buf)) && strlen(buf) >= 7 && strlen(buf) <= 8;
 			for (i = 0; ok && buf[i]; i++) {
 				if (!isdigit((unsigned char)buf[i])) ok = 0;
 			}
 			if (ok && CedulaExiste(buf)) ok = 0;
-			if (!ok) printf("[ERROR]: Cedula invalida o ya registrada.\n");
+			if (!ok) printf("\n[ERROR]: Cedula invalida o ya registrada.\n");
 		} while (!ok);
 		snprintf(reg.cedula, sizeof(reg.cedula), "%s", buf);
 
@@ -194,14 +196,14 @@ void Reto1_Registro(void) {
 				unsigned char c = (unsigned char)buf[i];
 				if (!isalpha(c) && c != ' ') ok = 0;
 			}
-			if (!ok) printf("[ERROR]: Nombre invalido.\n");
+			if (!ok) printf("\n[ERROR]: Nombre invalido.\n\n");
 		} while (!ok);
 		snprintf(reg.nombre, sizeof(reg.nombre), "%s", buf);
 
 		do {
 			printf("Ingrese su fecha de nacimiento [DD-MM-AAAA]: ");
 			ok = LeerLinea(buf, sizeof(buf)) && ValidarFecha(buf);
-			if (!ok) printf("[ERROR]: Fecha invalida.\n");
+			if (!ok) printf("\n[ERROR]: Fecha invalida.\n\n");
 		} while (!ok);
 		snprintf(reg.fecha, sizeof(reg.fecha), "%s", buf);
 
@@ -210,7 +212,7 @@ void Reto1_Registro(void) {
 		do {
 			printf("Ingrese su correo electronico: ");
 			ok = LeerLinea(buf, sizeof(buf)) && strlen(buf) >= 3 && strlen(buf) <= 80 && BuscarSubcadena(buf, "@");
-			if (!ok) printf("[ERROR]: Correo invalido.\n");
+			if (!ok) printf("\n[ERROR]: Correo invalido.\n\n");
 		} while (!ok);
 		snprintf(reg.correo, sizeof(reg.correo), "%s", buf);
 
@@ -236,7 +238,7 @@ void Reto1_Registro(void) {
 			}
 
 			if (resp != 'S' && resp != 'N') {
-				printf("[ERROR]: Respuesta invalida.\n");
+				printf("\n[ERROR]: Respuesta invalida.\n");
 			}
 		} while (resp != 'S' && resp != 'N');
 		printf("\n");
