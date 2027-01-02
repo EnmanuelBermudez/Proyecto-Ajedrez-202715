@@ -137,8 +137,7 @@ static void ConsultarJugador(const JugadorConsulta arr[], int n) {
     }
 }
 
-static void EmitirReporte(const char *ruta, const char *tituloEstado,
-                          JugadorConsulta candidatos[], int totalCand) {
+static void EmitirReporte(const char *ruta, const char *tituloEstado, JugadorConsulta candidatos[], int totalCand) {
     OrdenarTopDesc(candidatos, totalCand);
     int limite = (totalCand < 10) ? totalCand : 10;
 
@@ -164,7 +163,7 @@ static void EmitirReporte(const char *ruta, const char *tituloEstado,
 
     if (out) {
         fclose(out);
-        printf("\n[ %s generado correctamente. ]\n", ruta);
+        printf("\n[ \"%s\" generado correctamente. ]\n", ruta);
     } else {
         printf("\n[ERROR]: No se pudo crear %s.\n", ruta);
     }
@@ -220,9 +219,9 @@ void Reto4_ConsultasYReportes(void) {
     printf("Jugadores cargados: %d\n", total);
     int op;
     do {
-        printf("\n---------------- Consultas y TOP 10 ----------------\n");
-        printf("[1] Consultar un jugador\n[2] Generar reporte TOP 10\n[0] Salir\n");
-        op = LeerRango("Elija una opcion (0-2): ", 0, 2, "[ERROR]: Opcion invalida");
+        printf("\n[---------------] [ Consultas y TOP 10 ] [---------------]\n\n");
+        printf("[1] Consultar un jugador\n[2] Generar reporte TOP 10\n[0] Salir\n\n");
+        op = LeerRango("+ Elija una opción (0-2): ", 0, 2, "[ERROR]: Opcion invalida");
         if (op == 1) ConsultarJugador(jugadores, total);
         else if (op == 2) GenerarReportes(jugadores, total);
     } while (op != 0);

@@ -43,8 +43,10 @@ static int CargarJugadoresArchivo(char cedulas[][10], char nombres[][51], char c
 }
 
 static void MostrarMensajeODS(void) {
-	printf("+ {==={  A P O Y A  A  L O S  O D S  }===} +\n");
-	// printf("[%s]\n", ODS_CATALOGO[].enfoque);
+	srand(time(NULL));
+
+	printf("+ {====={  A P O Y A  A  L O S  O D S  }=====} +\n");
+	printf("{ %s }\n", ODS_CATALOGO[rand() % CANT_LEMAS].enfoque);
 }
 
 static int CargarUltimaPartidaArchivo(void) {
