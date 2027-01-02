@@ -91,26 +91,20 @@ static void OrdenarTopDesc(JugadorConsulta arr[], int n) {
     }
 }
 
-static void BuscarEstado(const char siglas_est[], char nomb_est[]) {
-    FILE *f = fopen(RUTA_ESTADOS, "rb");
+static void BuscarEstado(FILE *f, const char siglas_est[], char nomb_est[]) {
+    Estado estados;
+    nomb_est[0] = '\0';
 
-    if (f == NULL) {
-        printf("[ERROR]: No se pudo abrir \"%s\"", RUTA_ESTADOS);
-    } else {
-        Estado estados;
-        nomb_est[0] = '\0';
+    rewind(f);
 
-        while (fread(&estados, sizeof(Estado), 1, f) == 1 && nomb_est[0] == '\0') {
-            if (strcmp(estados.siglas, siglas_est) == 0) {
-                strcpy(nomb_est, estados.nombre);
-            }
+    while (fread(&estados, sizeof(Estado), 1, f) == 1 && nomb_est[0] == '\0') {
+        if (strcmp(estados.siglas, siglas_est) == 0) {
+            strcpy(nomb_est, estados.nombre);
         }
-
-        fclose(f);
     }
 }
 
-static void ConsultarJugador(const JugadorConsulta arr[], int n) {
+static void ConsultarJugador(const JugadorConsulta arr[], int n, FILE *f) {
     if (n == 0) {
         printf("[AVISO]: No hay jugadores cargados en %s.\n", RUTA_JUGADORES);
         return;
@@ -126,7 +120,7 @@ static void ConsultarJugador(const JugadorConsulta arr[], int n) {
             printf("No existe jugador con cedula %s.\n", ced);
         } else {
             char nomb_est[26];
-            BuscarEstado(arr[pos].siglas_est, nomb_est);
+            BuscarEstado(f, arr[pos].siglas_est, nomb_est);
 
             printf("\n---- DATOS DEL JUGADOR ----\n");
             printf("Cedula: %s\nNombre: %s\nFecha: %s\nCorreo: %s\nEstado: %s (%s)\nLema: %s\nPuntaje total: %d\n",
@@ -208,23 +202,30 @@ static void GenerarReportes(const JugadorConsulta base[], int n) {
 }
 
 void Reto4_ConsultasYReportes(void) {
-    JugadorConsulta *jugadores = malloc(MAX_JUGS * sizeof(JugadorConsulta));
-    if (!jugadores) {
-        printf("[ERROR]: Sin memoria suficiente.\n");
-        return;
+    FILE *f = fopen(RUTA_ESTADOS, "rb");
+
+    if (f != NULL) {
+        JugadorConsulta *jugadores = malloc(MAX_JUGS * sizeof(JugadorConsulta));
+        if (!jugadores) {
+            printf("[ERROR]: Sin memoria suficiente.\n");
+            return;
+        }
+        int total = CargarJugadores(jugadores, MAX_JUGS);
+        OrdenarPorCedula(jugadores, total);
+        AcumularPuntajes(jugadores, total);
+        printf("Jugadores cargados: %d\n", total);
+        int op;
+        do {
+            printf("\n[---------------] [ Consultas y TOP 10 ] [---------------]\n\n");
+            printf("[1] Consultar un jugador\n[2] Generar reporte TOP 10\n[0] Salir\n\n");
+            op = LeerRango("+ Elija una opcion (0-2): ", 0, 2, "[ERROR]: Opcion invalida");
+
+            if (op == 1) ConsultarJugador(jugadores, total, f);
+            else if (op == 2) GenerarReportes(jugadores, total);
+        } while (op != 0);
+        free(jugadores);
+        printf("\n");
+    } else {
+        printf("[ERROR]: No se pudo abrir \"%s\"", RUTA_ESTADOS);
     }
-    int total = CargarJugadores(jugadores, MAX_JUGS);
-    OrdenarPorCedula(jugadores, total);
-    AcumularPuntajes(jugadores, total);
-    printf("Jugadores cargados: %d\n", total);
-    int op;
-    do {
-        printf("\n[---------------] [ Consultas y TOP 10 ] [---------------]\n\n");
-        printf("[1] Consultar un jugador\n[2] Generar reporte TOP 10\n[0] Salir\n\n");
-        op = LeerRango("+ Elija una opción (0-2): ", 0, 2, "[ERROR]: Opcion invalida");
-        if (op == 1) ConsultarJugador(jugadores, total);
-        else if (op == 2) GenerarReportes(jugadores, total);
-    } while (op != 0);
-    free(jugadores);
-    printf("\n");
 }
