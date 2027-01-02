@@ -2,7 +2,7 @@
 
 static int CargarJugadoresArchivo(char cedulas[][10], char nombres[][51], char claves[][101]);
 static int CargarUltimaPartidaArchivo(void);
-static void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_pieza[], short int fila, short int col, short int alcanzo_peon, short int acumulado_peones);
+static void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_jug[], char nomb_pieza[], short int fila, short int col, short int alcanzo_peon, short int acumulado_peones);
 static void MostrarMensajeODS(void);
 static int BuscarJugador(char cedulas[][10], int cant, char ced[]);
 static int Acceso(char cedulas[][10], char claves[][101], int cant, int num_jug, int pos_anterior);
@@ -33,7 +33,7 @@ static int CargarJugadoresArchivo(char cedulas[][10], char nombres[][51], char c
 			cant++;
 
 			if (cant == MAX_JUGS) {
-				printf("[AVISO]: Se alcanzo la capacidad máxima de jugadores cargados.\n");
+				printf("[AVISO]: Se alcanzo la capacidad maxima de jugadores cargados.\n");
 			}
 		}
 
@@ -43,8 +43,6 @@ static int CargarJugadoresArchivo(char cedulas[][10], char nombres[][51], char c
 }
 
 static void MostrarMensajeODS(void) {
-	srand(time(NULL));
-
 	printf("+ {====={  A P O Y A  A  L O S  O D S  }=====} +\n");
 	printf("{ %s }\n", ODS_CATALOGO[rand() % CANT_LEMAS].enfoque);
 }
@@ -69,7 +67,7 @@ static int CargarUltimaPartidaArchivo(void) {
 	}
 }
 
-static void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_pieza[], short int fila, short int col, short int alcanzo_peon, short int acumulado_peones) {
+static void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_jug[], char nomb_pieza[], short int fila, short int col, short int alcanzo_peon, short int acumulado_peones) {
 	RegistroJugada reg_jugada;
 
 	FILE *f = fopen(RUTA_JUGADAS, "ab");
@@ -79,6 +77,7 @@ static void GuardarJugadaArchivo(int nropartida, char ced_jug[], char nomb_pieza
 		return;
 	} else {
 		reg_jugada.nropartida = nropartida;
+		strcpy(reg_jugada.nombre, nomb_jug);
 		strcpy(reg_jugada.cedula, ced_jug);
 		ObtenerFechaHora(reg_jugada.fecha, sizeof(reg_jugada.fecha), reg_jugada.hora, sizeof(reg_jugada.hora));
 		strcpy(reg_jugada.pieza, nomb_pieza);
@@ -126,7 +125,7 @@ static int Acceso(char cedulas[][10], char claves[][101], int cant, int num_jug,
 			printf("\n[ERROR]: Cedula o clave inexistente.\n\n");
 		} else {
 			if (pos_reg == pos_anterior) {
-				printf("\n[X]: Esa cedula ya inicio sesión como Jugador 1.\n\n");
+				printf("\n[X]: Esa cedula ya inicio sesion como Jugador 1.\n\n");
 			} else {
 				pos = pos_reg;
 			}
@@ -144,10 +143,10 @@ static int Acceso(char cedulas[][10], char claves[][101], int cant, int num_jug,
 static void ElegirColor(char jug_1[], char jug_2[], char nomb_color1[], char *car_color1, char nomb_color2[], char *car_color2) {
 	short int eleccion;
 
-	printf("[ ¿Qué jugador sera el blanco? ]\n");
+	printf("[ ¿Que jugador sera el blanco? ]\n");
 	printf("[1] %s\n", jug_1);
 	printf("[2] %s\n", jug_2);
-	eleccion = LeerRango("Opción: ", 1, 2, "[ERROR]: Valor invalido");
+	eleccion = LeerRango("Opcion: ", 1, 2, "[ERROR]: Valor invalido");
 
 	switch (eleccion) {
 		case 1:
@@ -168,12 +167,11 @@ static void ElegirColor(char jug_1[], char jug_2[], char nomb_color1[], char *ca
 
 static void MostrarDatosJugador(short int num_jug, char ced[], char nomb_jug[], char nomb_color[], char nomb_pieza[], short int puntos) {
 	printf("[Jugador %i]: %s | %s | %s %s\n", num_jug, nomb_jug, ced, nomb_pieza, nomb_color);
-	printf("{ PUNTUACIÓN: %i }\n", puntos);
+	printf("{ PUNTUACION: %i }\n", puntos);
 }
 
 static void GeneradorPosPeon(char tab[][N][LONG_CAS], char cad_peon[]) {
 	short int cont = 0, fila, col;
-	srand(time(NULL));
 
 	do {
 		do {
@@ -229,7 +227,7 @@ static void Movimiento (char tab[][N][LONG_CAS], int nropartida, char ced_jug[],
 	LimpiarMovimiento(tab);
 	MostrarTablero(tab);
 
-	GuardarJugadaArchivo(nropartida, ced_jug, nomb_pieza, *fila, *col, alcanzo_peon, *puntos);
+	GuardarJugadaArchivo(nropartida, ced_jug, nomb_jug, nomb_pieza, *fila, *col, alcanzo_peon, *puntos);
 }
 
 static void IniciarJugs(char tab[][N][LONG_CAS], char nomb_jug[], short int pieza, short int *fila, short int *col, char nomb_pieza[], char *car_pieza, char *car_color, bool modo_demo, bool primer_mov) {
@@ -289,6 +287,8 @@ void Reto3_AccesoJuego(void) {
 		printf("[ERROR]: No se pudo abrir \"%s\".\n\n", RUTA_JUGADAS);
 		return;
 	} else {
+		fclose(f);
+
 		cant = CargarJugadoresArchivo(cedulas, nombres, claves);
 		ultimo_mov = CargarUltimaPartidaArchivo();
 
@@ -319,11 +319,11 @@ void Reto3_AccesoJuego(void) {
 					printf("\n[======] [ %s ] [======]\n", nombres[pos_jug_2]);
 					SeleccionarPieza(&pieza2, false, &ciclo_mov);
 
+					srand(time(NULL));
+
 					Jugada(nropartida, tab, cedulas[pos_jug_1], nombres[pos_jug_1], cedulas[pos_jug_2], nombres[pos_jug_2], pieza1, pieza2, nomb_color1, car_color1, nomb_color2, car_color2, false);
 				}
 			}
 		}
-
-		fclose(f);
 	}
 }
