@@ -14,45 +14,45 @@ int main(void) {
 		printf("\n| - - - - - - - - - - - - - - |\n\n");
 		op = LeerRango("+ Seleccione una opcion: ", 0, 5, "ERROR: Opcion invalida.");
 		printf("\n");
+
 		if (op >= 2 && op <= 4) {
-    		FILE *fJug = fopen(RUTA_JUGADORES, "rb");
-    		long bytes = 0;
-    		if (fJug) {
-        		fseek(fJug, 0, SEEK_END);
-        		bytes = ftell(fJug);
-        		fclose(fJug);
-    		}
-    		if (!fJug || bytes == 0) {
-        		printf("[AVISO]: Primero registre jugadores en [1].\n");
-        	continue;
-    		}
+			FILE *fJug = fopen(RUTA_JUGADORES, "rb");
+			bool existe = (fJug != NULL);
+			long bytes = 0;
+			
+			if (existe) {
+				fseek(fJug, 0, SEEK_END);
+				bytes = ftell(fJug);
+				fclose(fJug);
+			}
+
+			if (!existe || bytes <= 0) {
+				printf("[AVISO]: Primero registre jugadores en [1].\n\n");
+				continue;
+			}
 		}
+
 		switch (op) {
 			case 1:
 				Reto1_Registro();
 				break;
-
 			case 2:
 				Reto2_MovimientosBasicos();
 				break;
-
 			case 3:
 				Reto3_AccesoJuego();
 				break;
-
 			case 4:
 				Reto4_ConsultasYReportes();
 				break;
-
 			case 5:
 				Reto5_ConoceLosODS();
 				break;
-
-
 			case 0:
 				printf(" -> Saliendo del programa...\n");
 				break;
 		}
 	} while (op != 0);
+
 	return 0;
 }

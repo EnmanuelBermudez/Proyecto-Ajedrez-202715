@@ -1,13 +1,17 @@
 * Integración de ODS:
  - Reto 2: Mostrar una barra de estado con el lema ODS del jugador en la cabecera del tablero mientras se visualizan los movimientos básicos de las piezas. 
- - Reto 3: Rotación de un mensaje tipo sponsor alusivo a los ODS en cada turno durante el desarrollo de la partida.
  
 * Revisión y Corrección de Errores:
- - Eddie | Header.h, Reto 1
+ - Eddie | Reto 1, Main
  - Androvz | Reto 2
  - Enmanuel | Reto 3
+
+* Adaptación a Pseudocódigo:
+ - Enmanuel | Reto 1, 4
+ - Eddie | Main, Reto 3
+ - Androvz | Utilidades, Reto 2, 5
  
-* Integración de Interfaz:
+* Integración de Interfaz (de ser posible, ya no creo - Eddie):
  - Enmanuel, Androvz | Instalar raylib y descargar raygui.
  - Eddie | Descargar o diseñar assets: imágenes, música, SFX. 
  - Enmanuel | Reto 1
